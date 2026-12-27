@@ -1,0 +1,336 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
+import { runtime } from '@/lib/game/runtime'
+import { useGame } from '@/lib/game/store'
+import { input } from '@/lib/game/input'
+import { SPECTRAL_CAP, SPECTRAL_START_AMMO } from '@/lib/game/plan'
+import { useMobileDevice } from '../useMobileDevice'
+
+function Marker({ done }) {
+  return (
+    <span
+      className="inline-block h-[7px] w-[7px] shrink-0 rotate-45 border"
+      style={{
+        borderColor: done ? 'rgba(159,227,255,0.9)' : 'rgba(142,162,166,0.45)',
+        background: done ? 'rgba(159,227,255,0.85)' : 'transparent',
+        boxShadow: done ? '0 0 10px rgba(159,227,255,0.5)' : 'none',
+      }}
+    />
+  )
+}
+
+function Tracker({ progress, hide, compact = false }) {
+  const clues = ['letter', 'diary', 'ledger'].filter((k) => progress.clues[k]).length
+  const defeated = !!progress.ghostDefeated
+  const hp = defeated ? 0 : Math.max(0, Math.min(3, progress.ghostHp ?? 3))
+  const rows = [
+    { done: clues >= 3, label: `Truths uncovered — ${clues} of 3` },
+    { done: defeated, label: defeated ? 'The ghost is banished' : `Banish the ghost — ${hp} of 3` },
+    { done: false, label: defeated ? 'The front door is unlocked' : 'The front door will not open' },
+  ]
+  const objective = hide ? 'Hold still. Breathe slowly.' : defeated ? 'Escape the mansion.' : 'Get out before dawn.'
+  return (
+    <div className={compact ? 'pointer-events-none max-w-[205px]' : 'pointer-events-none absolute left-5 top-5 z-20 max-w-[300px] sm:left-7 sm:top-7'}>
+      <p className="eyebrow">The Hollow House</p>
+      <p className={compact ? 'mt-1.5 font-serif text-[18px] leading-[1.15] text-bone/95 text-pretty' : 'mt-2 font-serif text-[22px] leading-[1.15] text-bone/95 text-pretty sm:text-[25px]'}>
+        {objective}
+      </p>
+      <div className={compact ? 'mt-2 space-y-1' : 'mt-4 space-y-2'}>
+        {rows.map((r) => (
+          <div key={r.label} className="flex items-center gap-2">
+            <Marker done={r.done} />
+            <span
+              className={
+                compact
+                  ? 'font-mono text-[9px] uppercase leading-[1.45] tracking-[0.13em]'
+                  : 'font-mono text-[10px] uppercase tracking-[0.18em]'
+              }
+              style={{ color: r.done ? 'rgba(228,232,225,0.55)' : 'rgba(142,162,166,0.88)' }}
+            >
+              {r.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default function Hud() {
+  const phase = useGame((s) => s.phase)
+  const prompt = useGame((s) => s.prompt)
+  const hint = useGame((s) => s.hint)
+  const subtitle = useGame((s) => s.subtitle)
+  const hide = useGame((s) => s.hide)
+  const progress = useGame((s) => s.progress)
+  const { mobile } = useMobileDevice()
+
+  const staminaRef = useRef(null)
+  const breathRowRef = useRef(null)
+  const batteryRef = useRef(null)
+  const battPctRef = useRef(null)
+  const crossRef = useRef(null)
+  const lockRef = useRef(null)
+  const promptRef = useRef(null)
+  const reloadRowRef = useRef(null)
+  const reloadBarRef = useRef(null)
+  const reloadPromptRef = useRef(null)
+
+  useEffect(() => {
+    let raf
+    const loop = () => {
+      const st = useGame.getState()
+      const playing = st.phase === 'playing'
+      const p = runtime.player
+      const f = runtime.flashlight
+      if (staminaRef.current) staminaRef.current.style.width = `${Math.round(p.stamina * 100)}%`
+      if (breathRowRef.current) {
+        const show = playing && (p.stamina < 0.995 || p.sprinting)
+        breathRowRef.current.style.opacity = show ? '1' : '0.28'
+      }
+      if (batteryRef.current) {
+        batteryRef.current.style.width = `${Math.round(f.battery * 100)}%`
+        batteryRef.current.style.background = f.battery < 0.22 ? 'rgba(196,84,70,0.95)' : f.on ? 'rgba(159,227,255,0.85)' : 'rgba(142,162,166,0.4)'
+      }
+      if (battPctRef.current) battPctRef.current.textContent = f.on ? `${Math.round(f.battery * 100)}` : 'off'
+      if (crossRef.current) {
+        crossRef.current.style.opacity = playing && !p.hideId ? (st.prompt ? '0.95' : '0.34') : '0'
+        crossRef.current.style.transform = `translate(-50%, -50%) scale(${st.prompt ? 1.5 : 1})`
+      }
+      if (lockRef.current) {
+        const show = playing && !input.locked && !mobile
+        lockRef.current.style.opacity = show ? '1' : '0'
+        if (show) {
+          lockRef.current.textContent = input.fallback ? 'Hold the right mouse button to look around' : 'Click to look around'
+        }
+      }
+      const gun = runtime.gun
+      const reloading = playing && gun.owned && gun.reloadT > 0
+      const canReload = playing && gun.owned && !reloading && gun.ammo < SPECTRAL_START_AMMO
+      if (reloadRowRef.current) reloadRowRef.current.style.opacity = reloading ? '1' : '0'
+      if (reloadBarRef.current && reloading) {
+        const dur = gun.reloadDur || 1.35
+        const pct = Math.max(0, Math.min(1, 1 - gun.reloadT / dur))
+        reloadBarRef.current.style.width = `${Math.round(pct * 100)}%`
+      }
+      if (reloadPromptRef.current) reloadPromptRef.current.style.opacity = canReload ? '1' : '0'
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [mobile])
+
+  if (phase !== 'playing' && phase !== 'note') return null
+
+  const statusBars = (
+    <>
+      <div ref={breathRowRef} className="flex items-center gap-2.5 transition-opacity duration-300">
+        <span className="eyebrow w-[58px] shrink-0">Breath</span>
+        <div className="h-[2px] flex-1 bg-fog/20">
+          <div ref={staminaRef} className="h-full bg-bone/85" style={{ width: '100%' }} />
+        </div>
+      </div>
+      <div className="flex items-center gap-2.5">
+        <span className="eyebrow w-[58px] shrink-0">Light</span>
+        <div className="h-[2px] flex-1 bg-fog/20">
+          <div ref={batteryRef} className="h-full bg-window/85" style={{ width: '100%' }} />
+        </div>
+        <span ref={battPctRef} className="w-7 shrink-0 text-right font-mono text-[10px] tracking-wider text-fog">
+          100
+        </span>
+      </div>
+    </>
+  )
+
+  return (
+    <>
+      {/* crosshair */}
+      <div
+        ref={crossRef}
+        className="pointer-events-none absolute left-1/2 top-1/2 z-20 h-[5px] w-[5px] rounded-full bg-bone opacity-0 transition-[transform,opacity] duration-150"
+        style={{ transform: 'translate(-50%, -50%)', boxShadow: '0 0 6px rgba(0,0,0,0.9)' }}
+        aria-hidden="true"
+      />
+
+      {phase === 'playing' && (
+        <>
+          {mobile ? (
+            <div
+              className="pointer-events-none absolute z-20 flex w-[210px] flex-col gap-2.5"
+              style={{
+                left: 'calc(env(safe-area-inset-left, 0px) + 12px)',
+                top: 'calc(env(safe-area-inset-top, 0px) + 10px)',
+              }}
+            >
+              <Tracker progress={progress} hide={!!hide} compact />
+              <div className="space-y-2">{statusBars}</div>
+            </div>
+          ) : (
+            <>
+              <Tracker progress={progress} hide={!!hide} />
+
+              {/* status: breath + light */}
+              <div className="pointer-events-none absolute bottom-5 left-5 z-20 w-[188px] space-y-2.5 sm:bottom-7 sm:left-7">
+                {statusBars}
+              </div>
+            </>
+          )}
+
+          {/* hint / toast */}
+          <div
+            className="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-4"
+            style={
+              mobile
+                ? {
+                    top: 'calc(env(safe-area-inset-top, 0px) + 10px)',
+                    left: 'calc(env(safe-area-inset-left, 0px) + 224px)',
+                    right: 'calc(env(safe-area-inset-right, 0px) + 124px)',
+                    paddingLeft: 0,
+                    paddingRight: 0,
+                  }
+                : undefined
+            }
+          >
+            {hint && (
+              <p
+                key={hint}
+                className="anim-fade eyebrow text-center text-window"
+                style={mobile ? { fontSize: '9px', letterSpacing: '0.2em', lineHeight: 1.6 } : undefined}
+                role="status"
+              >
+                {hint}
+              </p>
+            )}
+          </div>
+
+          {/* spectral rounds — only while the pistol is equipped */}
+          {progress.gunOwned &&
+            (mobile ? (
+              <div
+                className="pointer-events-none absolute z-20 text-right"
+                style={{
+                  right: 'calc(env(safe-area-inset-right, 0px) + 12px)',
+                  top: 'calc(env(safe-area-inset-top, 0px) + 68px)',
+                }}
+              >
+                <p className="eyebrow">Spectral pistol</p>
+                <p className="mt-1 font-serif text-[26px] leading-none text-window/90" aria-live="polite">
+                  {progress.ammo ?? 0}
+                  <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.2em] text-fog/60">/ {SPECTRAL_CAP}</span>
+                </p>
+                <div
+                  ref={reloadRowRef}
+                  className="mt-1.5 flex items-center justify-end gap-2 opacity-0 transition-opacity duration-150"
+                >
+                  <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-window/90">Reloading</span>
+                  <div className="h-[2px] w-14 bg-fog/25">
+                    <div ref={reloadBarRef} className="h-full bg-window/90" style={{ width: '0%' }} />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="pointer-events-none absolute bottom-11 right-7 z-20 text-right">
+                <p className="eyebrow">Spectral pistol</p>
+                <p className="mt-1 font-serif text-[34px] leading-none text-window/90" aria-live="polite">
+                  {progress.ammo ?? 0}
+                  <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.2em] text-fog/60">/ {SPECTRAL_CAP}</span>
+                </p>
+                <div className="relative mt-1.5 h-5">
+                  <div
+                    ref={reloadRowRef}
+                    className="absolute inset-0 flex items-center justify-end gap-2.5 opacity-0 transition-opacity duration-150"
+                  >
+                    <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-window/90">Reloading…</span>
+                    <div className="h-[2px] w-20 bg-fog/25">
+                      <div ref={reloadBarRef} className="h-full bg-window/90" style={{ width: '0%' }} />
+                    </div>
+                  </div>
+                  <div
+                    ref={reloadPromptRef}
+                    className="absolute inset-0 flex items-center justify-end gap-2 opacity-0 transition-opacity duration-150"
+                  >
+                    <span className="keycap !h-[1.2rem] !min-w-[1.2rem] !text-[9px]">R</span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.24em] text-window/85">Reload</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+          {/* controls legend */}
+          {!mobile && (
+            <p className="pointer-events-none absolute bottom-6 right-7 z-20 hidden font-mono text-[10px] uppercase tracking-[0.18em] text-fog/50 lg:block">
+              WASD move · Shift sprint · C crouch · E interact · F light · R reload · Left-click fire · Esc pause
+            </p>
+          )}
+
+          {/* subtitle */}
+          {mobile ? (
+            <div
+              className="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-4"
+              style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 86px)' }}
+            >
+              {subtitle && (
+                <p
+                  key={subtitle.id}
+                  className="anim-fade max-w-[min(30rem,calc(100vw-22rem))] text-center font-serif text-[17px] italic leading-snug text-bone/95"
+                  style={{ textShadow: '0 2px 18px rgba(0,0,0,0.95), 0 0 34px rgba(0,0,0,0.7)' }}
+                  aria-live="polite"
+                >
+                  {subtitle.text}
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="pointer-events-none absolute inset-x-0 bottom-[8.5rem] z-20 flex justify-center px-6">
+              {subtitle && (
+                <p
+                  key={subtitle.id}
+                  className="anim-fade max-w-2xl text-center font-serif text-[22px] italic leading-snug text-bone/95 sm:text-[27px]"
+                  style={{ textShadow: '0 2px 18px rgba(0,0,0,0.95), 0 0 34px rgba(0,0,0,0.7)' }}
+                  aria-live="polite"
+                >
+                  {subtitle.text}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* interaction prompt */}
+          {mobile ? (
+            <div
+              className="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3"
+              style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)' }}
+            >
+              {prompt && (
+                <div className="flex max-w-[240px] items-center justify-center border border-window/20 bg-ink/65 px-3 py-1.5 backdrop-blur-sm">
+                  <span className="text-center font-mono text-[10px] uppercase leading-snug tracking-[0.14em] text-bone/95">
+                    {prompt.label}
+                  </span>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="pointer-events-none absolute inset-x-0 bottom-[3.4rem] z-20 flex justify-center px-4">
+              {prompt && (
+                <div ref={promptRef} className="flex items-center gap-3 border border-window/15 bg-ink/60 px-4 py-2 backdrop-blur-sm">
+                  <span className="keycap">{prompt.key}</span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-bone/90">{prompt.label}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* pointer lock helper (desktop only) */}
+          {!mobile && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-[2rem] z-20 flex justify-center">
+              <p ref={lockRef} className="font-mono text-[10px] uppercase tracking-[0.3em] text-window/80 opacity-0 transition-opacity duration-300">
+                Click to look around
+              </p>
+            </div>
+          )}
+        </>
+      )}
+    </>
+  )
+}
