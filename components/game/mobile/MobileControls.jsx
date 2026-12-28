@@ -47,6 +47,7 @@ function useReleaseOnInterruption(reset) {
 }
 
 function Joystick() {
+  const zoneRef = useRef(null)
   const baseRef = useRef(null)
   const knobRef = useRef(null)
   const activeRef = useRef(null)
@@ -91,6 +92,12 @@ function Joystick() {
       knobRef.current.style.transition = ''
       knobRef.current.style.transform = 'translate3d(0px, 0px, 0)'
     }
+    if (baseRef.current) {
+      baseRef.current.style.left = ''
+      baseRef.current.style.top = ''
+      baseRef.current.style.bottom = ''
+      baseRef.current.style.opacity = ''
+    }
   }, [])
 
   useReleaseOnInterruption(release)
@@ -106,18 +113,23 @@ function Joystick() {
     if (activeRef.current) return
     if (e.pointerType === 'mouse' && e.button !== 0) return
     e.preventDefault()
+    const zone = zoneRef.current
     const base = baseRef.current
-    if (!base) return
-    const rect = base.getBoundingClientRect()
-    const radius = Math.max(24, (rect.width / 2) * JOYSTICK_TRAVEL_SHARE)
-    activeRef.current = {
-      id: e.pointerId,
-      cx: rect.left + rect.width / 2,
-      cy: rect.top + rect.height / 2,
-      radius,
-    }
+    if (!zone || !base) return
+    const zoneRect = zone.getBoundingClientRect()
+    const baseRect = base.getBoundingClientRect()
+    const half = baseRect.width / 2
+    const radius = Math.max(22, half * JOYSTICK_TRAVEL_SHARE)
+    // Position joystick center straight under the finger anywhere in the bottom-left zone.
+    const cx = Math.max(zoneRect.left + half + 4, Math.min(zoneRect.right - half - 4, e.clientX))
+    const cy = Math.max(zoneRect.top + half + 4, Math.min(zoneRect.bottom - half - 4, e.clientY))
+    activeRef.current = { id: e.pointerId, cx, cy, radius }
+    base.style.left = `${cx - zoneRect.left - half}px`
+    base.style.top = `${cy - zoneRect.top - half}px`
+    base.style.bottom = 'auto'
+    base.style.opacity = '1'
     try {
-      base.setPointerCapture(e.pointerId)
+      zone.setPointerCapture(e.pointerId)
     } catch {
       // Pointer capture is best-effort; window-level movement still tracks the pointer.
     }
@@ -137,10 +149,10 @@ function Joystick() {
 
   return (
     <div
-      ref={baseRef}
-      className="mob-joystick"
+      ref={zoneRef}
+      className="mob-joystick-zone"
       role="group"
-      aria-label="Movement joystick"
+      aria-label="Movement joystick area"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
@@ -148,8 +160,10 @@ function Joystick() {
       onLostPointerCapture={onPointerEnd}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <span className="mob-joystick-ring" aria-hidden="true" />
-      <span ref={knobRef} className="mob-joystick-knob" aria-hidden="true" />
+      <div ref={baseRef} className="mob-joystick" aria-hidden="true">
+        <span className="mob-joystick-ring" />
+        <span ref={knobRef} className="mob-joystick-knob" />
+      </div>
     </div>
   )
 }

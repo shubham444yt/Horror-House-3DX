@@ -28,16 +28,16 @@ function Tracker({ progress, hide, mode = 'normal', compact = false }) {
   const clues = ['letter', 'diary', 'ledger'].filter((k) => progress.clues[k]).length
   const hasKey = !!progress.hasKey
   const defeated = !!progress.ghostDefeated
-  const canEscape = clues >= 3 && hasKey && defeated
+  const canEscape = clues >= 2 && hasKey && defeated
   const hp = defeated ? 0 : Math.max(0, Math.min(maxHp, progress.ghostHp ?? maxHp))
   const rows = [
-    { done: clues >= 3, label: `Truths — ${clues} of 3` },
+    { done: clues >= 2, label: `Truths — ${Math.min(clues, 2)} of 2` },
     { done: hasKey, label: hasKey ? 'Golden key found' : 'Find the golden key' },
     { done: defeated, label: defeated ? (nm ? 'Nightmare banished' : 'Ghost banished') : `${nm ? 'Nightmare' : 'Ghost'} — ${hp} of ${maxHp} HP` },
     { done: canEscape, label: canEscape ? 'Front door unlocked' : 'Front door is locked' },
   ]
   const desktopRows = [
-    { done: clues >= 3, label: `Truths uncovered — ${clues} of 3` },
+    { done: clues >= 2, label: `Truths uncovered — ${Math.min(clues, 2)} of 2` },
     { done: hasKey, label: hasKey ? 'Golden key found' : 'Find the golden key' },
     { done: defeated, label: defeated ? (nm ? 'The nightmare is banished' : 'The ghost is banished') : `${nm ? 'Banish the nightmare' : 'Banish the ghost'} — ${hp} of ${maxHp}` },
     { done: canEscape, label: canEscape ? 'The front door is unlocked' : 'The front door will not open' },
