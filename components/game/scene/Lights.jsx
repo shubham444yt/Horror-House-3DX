@@ -128,8 +128,8 @@ export default function Lights() {
               decay={def.decay}
               castShadow={def.id === 'winHall' && quality === 'high'}
               shadow-mapSize={[1024, 1024]}
-              shadow-bias={-0.0008}
-              shadow-normalBias={0.04}
+              shadow-bias={-0.0005}
+              shadow-normalBias={0.045}
               shadow-camera-near={0.5}
               shadow-camera-far={30}
             />

@@ -92,7 +92,7 @@ function DoorUnit({ d }) {
               </mesh>
             ))}
             <mesh material={M.iron} position={[d.width - 0.22, 1.2, 0]} castShadow={false}>
-              <boxGeometry args={[0.14, 0.24, 0.075]} />
+              <boxGeometry args={[0.14, 0.24, 0.086]} />
             </mesh>
             <mesh material={M.iron} position={[d.width - 0.22, 1.14, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow={false}>
               <cylinderGeometry args={[0.028, 0.028, 0.11, 10]} />

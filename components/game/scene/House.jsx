@@ -58,7 +58,7 @@ function WallPiece({ p }) {
 function Wainscot({ p }) {
   const geo = useMemo(() => tiledBox(p.size[0], p.size[1], p.size[2], 2.3), [p])
   const mat = useMemo(() => getMaterials().wainscot, [])
-  return <mesh geometry={geo} material={mat} position={p.pos} castShadow receiveShadow />
+  return <mesh geometry={geo} material={mat} position={p.pos} receiveShadow />
 }
 
 function WindowUnit({ w }) {
@@ -85,13 +85,13 @@ function WindowUnit({ w }) {
   const member = (key, u, sizeU, y, sizeY, thick = depth) => {
     if (isX) {
       parts.push(
-        <mesh key={key} material={M.mahogany} position={[u, y, w.at]} castShadow>
+        <mesh key={key} material={M.mahogany} position={[u, y, w.at]}>
           <boxGeometry args={[sizeU, sizeY, thick]} />
         </mesh>,
       )
     } else {
       parts.push(
-        <mesh key={key} material={M.mahogany} position={[w.at, y, u]} castShadow>
+        <mesh key={key} material={M.mahogany} position={[w.at, y, u]}>
           <boxGeometry args={[thick, sizeY, sizeU]} />
         </mesh>,
       )
@@ -101,8 +101,8 @@ function WindowUnit({ w }) {
   member('r', w.to - frameT / 2, frameT, cy, h)
   member('b', cc, len, w.y0 + frameT / 2, frameT)
   member('t', cc, len, w.y1 - frameT / 2, frameT)
-  for (let i = 1; i < w.cols; i++) member(`v${i}`, w.from + (i * len) / w.cols, 0.055, cy, h - frameT * 2)
-  for (let j = 1; j < w.rows; j++) member(`h${j}`, cc, len - frameT * 2, w.y0 + (j * h) / w.rows, 0.055)
+  for (let i = 1; i < w.cols; i++) member(`v${i}`, w.from + (i * len) / w.cols, 0.055, cy, h - frameT * 2, depth - 0.04)
+  for (let j = 1; j < w.rows; j++) member(`h${j}`, cc, len - frameT * 2, w.y0 + (j * h) / w.rows, 0.055, depth - 0.04)
   member('sill', cc, len + 0.3, w.y0 - 0.035, 0.075, depth + 0.16)
 
   const [ix, iz] = w.inside
@@ -123,10 +123,10 @@ function WindowUnit({ w }) {
     const rodRot = isX ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0]
     drapes = (
       <group>
-        <mesh material={M.drape} position={panelPos(w.from + 0.2)} castShadow>
+        <mesh material={M.drape} position={panelPos(w.from + 0.2)}>
           <boxGeometry args={panelSize} />
         </mesh>
-        <mesh material={M.drape} position={panelPos(w.to - 0.2)} castShadow>
+        <mesh material={M.drape} position={panelPos(w.to - 0.2)}>
           <boxGeometry args={panelSize} />
         </mesh>
         <mesh material={M.metalDark} position={rodPos} rotation={rodRot}>
@@ -162,7 +162,8 @@ function Staircase() {
       const top = -(i + 1) * rise
       const zc = STAIR_TOP_Z - (i + 0.5) * run
       const hh = top - BASE_Y
-      const geo = tiledBox(width, hh, run + 0.03, 2.9)
+      // Exact `run` avoids coplanar overlapping vertical side faces between steps.
+      const geo = tiledBox(width, hh, run, 2.9)
       list.push({ geo, pos: [cx, BASE_Y + hh / 2, zc], key: i })
     }
     return list
@@ -174,7 +175,7 @@ function Staircase() {
     const z = STAIR_TOP_Z + (STAIR_BOTTOM_Z - STAIR_TOP_Z) * t
     const floor = BASE_Y * t
     balusters.push(
-      <mesh key={i} material={M.darkWood} position={[-4.86, floor + 0.47, z]} castShadow>
+      <mesh key={i} material={M.darkWood} position={[-4.86, floor + 0.47, z]}>
         <boxGeometry args={[0.035, 0.94, 0.035]} />
       </mesh>,
     )
@@ -211,7 +212,8 @@ function GrandStaircase() {
     for (let i = 0; i < steps; i++) {
       const top = (i + 1) * rise
       const zc = G_STAIR_Z_BOTTOM - (i + 0.5) * run
-      const geo = tiledBox(width, top, run + 0.04, 2.6)
+      // Exact `run` avoids coplanar overlapping vertical side faces between steps.
+      const geo = tiledBox(width, top, run, 2.6)
       list.push({ geo, pos: [cx, top / 2, zc], key: i })
     }
     const posts = []
@@ -221,7 +223,7 @@ function GrandStaircase() {
         const z = G_STAIR_Z_BOTTOM - t * len
         const y = FLOOR_UP * t
         posts.push(
-          <mesh key={`${side}-${i}`} material={M.darkWood} position={[side, y + 0.5, z]} castShadow>
+          <mesh key={`${side}-${i}`} material={M.darkWood} position={[side, y + 0.5, z]}>
             <boxGeometry args={[0.05, 1.0, 0.05]} />
           </mesh>,
         )
@@ -276,7 +278,7 @@ function BalconyRail() {
   const posts = []
   for (let x = -3.3; x <= 4.95; x += 0.38) {
     posts.push(
-      <mesh key={x} material={M.darkWood} position={[x, FLOOR_UP + 0.48, -15]} castShadow>
+      <mesh key={x} material={M.darkWood} position={[x, FLOOR_UP + 0.48, -15]}>
         <boxGeometry args={[0.04, 0.95, 0.04]} />
       </mesh>,
     )
@@ -318,7 +320,7 @@ function SlopedCeiling() {
   return (
     <mesh
       geometry={geo}
-      material={M.ceiling}
+      material={M.ceilingDouble}
       position={[(STAIR_X1 + STAIR_X2) / 2, 1.5, (STAIR_TOP_Z + STAIR_BOTTOM_Z) / 2]}
       rotation={[Math.PI / 2 - a, 0, 0]}
       receiveShadow

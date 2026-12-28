@@ -10,12 +10,14 @@ import { getMaterials } from './materials'
 
 function Box({ s, p, r, m, cast = true, receive = true, tile = 1.6 }) {
   const geo = useMemo(() => tiledBox(s[0], s[1], s[2], tile), [s[0], s[1], s[2], tile])
-  return <mesh geometry={geo} material={m} position={p} rotation={r} castShadow={cast} receiveShadow={receive} />
+  const shouldCast = cast && Math.max(s[0], s[1], s[2]) > 0.25
+  return <mesh geometry={geo} material={m} position={p} rotation={r} castShadow={shouldCast} receiveShadow={receive} />
 }
 
 function Cyl({ rt, rb, h, seg = 12, p, r, m, cast = true, open = false }) {
+  const shouldCast = cast && (h > 0.25 || Math.max(rt, rb) > 0.08)
   return (
-    <mesh material={m} position={p} rotation={r} castShadow={cast} receiveShadow>
+    <mesh material={m} position={p} rotation={r} castShadow={shouldCast} receiveShadow>
       <cylinderGeometry args={[rt, rb, h, seg, 1, open]} />
     </mesh>
   )
@@ -66,9 +68,9 @@ function PictureFrame({ p, r = [0, 0, 0], w = 0.62, h = 0.5, art = 'art1' }) {
         <boxGeometry args={[w, h, 0.055]} />
       </mesh>
       <mesh material={M.brass} position={[0, 0, 0.03]}>
-        <boxGeometry args={[w - 0.08, h - 0.08, 0.012]} />
+        <boxGeometry args={[w - 0.08, h - 0.08, 0.01]} />
       </mesh>
-      <mesh material={mat} position={[0, 0, 0.038]}>
+      <mesh material={mat} position={[0, 0, 0.044]}>
         <planeGeometry args={[w - 0.16, h - 0.16]} />
       </mesh>
     </group>
@@ -207,15 +209,15 @@ function Cabinet() {
       <Box s={[1.24, 0.1, 0.64]} p={[0, 2.18, 0]} m={M.mahogany} />
       <Box s={[1.2, 0.08, 0.62]} p={[0, 0.05, 0]} m={M.mahogany} />
       {/* doors, slightly ajar */}
-      <group position={[-0.56, 1.06, 0.29]} rotation={[0, -0.05, 0]}>
+      <group position={[-0.56, 1.06, 0.308]} rotation={[0, -0.05, 0]}>
         <Box s={[0.52, 1.94, 0.035]} p={[0.27, 0, 0]} m={M.mahogany} />
         <Sph rad={0.022} p={[0.47, 0, 0.035]} m={M.brass} />
       </group>
-      <group position={[0.56, 1.06, 0.29]} rotation={[0, 0.09, 0]}>
+      <group position={[0.56, 1.06, 0.308]} rotation={[0, 0.09, 0]}>
         <Box s={[0.52, 1.94, 0.035]} p={[-0.27, 0, 0]} m={M.mahogany} />
         <Sph rad={0.022} p={[-0.47, 0, 0.035]} m={M.brass} />
       </group>
-      <mesh material={M.black} position={[0, 1.06, 0.285]}>
+      <mesh material={M.black} position={[0, 1.06, 0.286]}>
         <planeGeometry args={[1.04, 1.9]} />
       </mesh>
     </group>
@@ -249,14 +251,14 @@ function Bookshelf() {
   return (
     <group position={[8.86, 0, 0.6]}>
       <Box s={[0.34, 2.24, 1.58]} p={[0, 1.12, 0]} m={M.darkWood} tile={1.8} />
-      <mesh material={M.black} position={[-0.172, 1.12, 0]}>
+      <mesh material={M.black} position={[-0.18, 1.12, 0]}>
         <planeGeometry args={[1.44, 2.08]} />
       </mesh>
       {[0.42, 0.78, 1.14, 1.5, 1.86].map((y) => (
         <Box key={y} s={[0.3, 0.035, 1.48]} p={[-0.02, y, 0]} m={M.mahogany} cast={false} />
       ))}
       {books.map((b, i) => (
-        <mesh key={b.key} material={bookMats[i]} position={[-0.13, b.y, b.z]} rotation={[0, 0, b.lean]} castShadow>
+        <mesh key={b.key} material={bookMats[i]} position={[-0.13, b.y, b.z]} rotation={[0, 0, b.lean]}>
           <boxGeometry args={[0.2, b.h, b.w]} />
         </mesh>
       ))}
@@ -370,14 +372,14 @@ function DresserMirror() {
       <mesh material={M.darkWood} position={[-1.95, 1.68, 5.4]} castShadow>
         <boxGeometry args={[0.06, 1.02, 0.86]} />
       </mesh>
-      <mesh material={M.mirror} position={[-1.91, 1.68, 5.4]} rotation={[0, -Math.PI / 2, 0]}>
+      <mesh material={M.mirror} position={[-1.912, 1.68, 5.4]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[0.7, 0.86]} />
       </mesh>
       {/* crack */}
-      <mesh material={M.black} position={[-1.9, 1.68, 5.4]} rotation={[0.75, 0, 0.2]}>
+      <mesh material={M.black} position={[-1.904, 1.68, 5.4]} rotation={[0.75, 0, 0.2]}>
         <boxGeometry args={[0.004, 0.035, 0.95]} />
       </mesh>
-      <mesh material={M.black} position={[-1.9, 1.62, 5.62]} rotation={[0.1, 0, 0.4]}>
+      <mesh material={M.black} position={[-1.904, 1.62, 5.62]} rotation={[0.1, 0, 0.4]}>
         <boxGeometry args={[0.004, 0.03, 0.5]} />
       </mesh>
     </group>
@@ -667,13 +669,13 @@ function Rugs() {
   const M = getMaterials()
   return (
     <group>
-      <mesh material={M.rugLiving} position={[5.5, 0.012, 4.7]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={M.rugLiving} position={[5.5, 0.018, 4.7]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[3.6, 2.9]} />
       </mesh>
-      <mesh material={M.rugBed} position={[-5.0, 0.012, 4.1]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={M.rugBed} position={[-5.0, 0.018, 4.1]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[2.8, 1.9]} />
       </mesh>
-      <mesh material={M.rugBed} position={[0, 0.011, 1.6]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={M.rugBed} position={[0, 0.016, 1.6]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[1.05, 8.6]} />
       </mesh>
     </group>

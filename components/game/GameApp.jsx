@@ -68,7 +68,7 @@ export default function GameApp() {
     return () => clearTimeout(t)
   }, [])
 
-  const dpr = quality === 'high' ? [1, 2] : quality === 'medium' ? [0.85, 1.35] : [0.65, 1]
+  const dpr = quality === 'high' ? [1, 1.75] : quality === 'medium' ? [0.85, 1.25] : [0.65, 1]
 
   return (
     <main
@@ -80,7 +80,7 @@ export default function GameApp() {
           <Canvas
             shadows={quality !== 'low'}
             dpr={dpr}
-            camera={{ fov: 62, near: 0.04, far: 90, position: [0.34, 1.52, 9.9] }}
+            camera={{ fov: 62, near: 0.1, far: 65, position: [0.34, 1.52, 9.9] }}
             gl={{ antialias: quality === 'high', alpha: false, stencil: false, powerPreference: 'high-performance' }}
             onCreated={({ gl }) => {
               gl.toneMapping = THREE.ACESFilmicToneMapping

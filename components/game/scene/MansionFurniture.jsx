@@ -7,11 +7,13 @@ import { FLOOR_UP, BASE_Y } from '@/lib/game/plan'
 import { getMaterials } from './materials'
 
 function Box({ s, p, r, m, cast = true, receive = true }) {
-  return <mesh material={m} position={p} rotation={r} castShadow={cast} receiveShadow={receive}><boxGeometry args={s} /></mesh>
+  const shouldCast = cast && Math.max(s[0], s[1], s[2]) > 0.25
+  return <mesh material={m} position={p} rotation={r} castShadow={shouldCast} receiveShadow={receive}><boxGeometry args={s} /></mesh>
 }
 function Cyl({ rt, rb, h, seg = 12, p, r, m, cast = true, open = false }) {
+  const shouldCast = cast && (h > 0.25 || Math.max(rt, rb) > 0.08)
   return (
-    <mesh material={m} position={p} rotation={r} castShadow={cast} receiveShadow>
+    <mesh material={m} position={p} rotation={r} castShadow={shouldCast} receiveShadow>
       <cylinderGeometry args={[rt, rb, h, seg, 1, open]} />
     </mesh>
   )
@@ -39,8 +41,8 @@ function Frame({ p, ry = 0, w = 0.7, h = 0.56, art = 'art1' }) {
   return (
     <group position={p} rotation={[0, ry, 0]}>
       <Box s={[w, h, 0.055]} m={M.darkWood} />
-      <Box s={[w - 0.08, h - 0.08, 0.012]} p={[0, 0, 0.032]} m={M.brass} cast={false} />
-      <mesh material={mat} position={[0, 0, 0.04]}><planeGeometry args={[w - 0.16, h - 0.16]} /></mesh>
+      <Box s={[w - 0.08, h - 0.08, 0.01]} p={[0, 0, 0.031]} m={M.brass} cast={false} />
+      <mesh material={mat} position={[0, 0, 0.044]}><planeGeometry args={[w - 0.16, h - 0.16]} /></mesh>
     </group>
   )
 }
@@ -63,7 +65,7 @@ function Foyer() {
   const rug = useMemo(() => new THREE.MeshStandardMaterial({ map: getTexture('rugLiving'), color: '#7f6f6a', roughness: 1 }), [])
   return (
     <group>
-      <mesh material={rug} position={[0.2, 0.012, -13.0]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={rug} position={[0.2, 0.018, -13.0]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[5.6, 6.4]} />
       </mesh>
       {/* console table against the east wall */}
@@ -111,17 +113,22 @@ function Foyer() {
 function Gallery() {
   const M = getMaterials()
   const runner = useMemo(() => new THREE.MeshStandardMaterial({ map: getTexture('rugBed'), color: '#6d6a68', roughness: 1 }), [])
-  const frames = []
-  for (let i = 0; i < 8; i++) {
-    const z = -20.4 - i * 1.5
-    const left = i % 2 === 0
-    frames.push(
-      <Frame key={i} p={[left ? -1.46 : 1.46, 1.72, z]} ry={left ? Math.PI / 2 : -Math.PI / 2} w={0.52} h={0.62} art={i % 3 === 0 ? 'portrait' : i % 3 === 1 ? 'art1' : 'art2'} />,
-    )
-  }
+  // Explicit wall placements that stay clear of the dining/kitchen doors (z: -23.2..-21.8).
+  const frameDefs = [
+    { p: [-1.472, 1.72, -20.2], ry: Math.PI / 2, art: 'portrait' },
+    { p: [1.472, 1.72, -20.2], ry: -Math.PI / 2, art: 'art1' },
+    { p: [-1.472, 1.72, -24.8], ry: Math.PI / 2, art: 'art2' },
+    { p: [1.472, 1.72, -26.3], ry: -Math.PI / 2, art: 'portrait' },
+    { p: [-1.472, 1.72, -27.8], ry: Math.PI / 2, art: 'art1' },
+    { p: [1.472, 1.72, -29.3], ry: -Math.PI / 2, art: 'art2' },
+    { p: [-1.472, 1.72, -30.8], ry: Math.PI / 2, art: 'portrait' },
+  ]
+  const frames = frameDefs.map((f, i) => (
+    <Frame key={i} p={f.p} ry={f.ry} w={0.52} h={0.62} art={f.art} />
+  ))
   return (
     <group>
-      <mesh material={runner} position={[0, 0.011, -25.6]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={runner} position={[0, 0.016, -25.6]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[1.5, 12.4]} />
       </mesh>
       {/* console against the east wall */}
@@ -180,7 +187,7 @@ function Dining() {
   chairs.push(<DiningChair key="w" p={[cx - 2.0, 0, cz]} ry={Math.PI / 2} />)
   return (
     <group>
-      <mesh material={rug} position={[cx, 0.011, cz]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={rug} position={[cx, 0.018, cz]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[5.6, 3.9]} />
       </mesh>
       {/* long table */}
@@ -245,7 +252,7 @@ function Kitchen() {
         ))}
         {/* stone sink under the north window */}
         <Box s={[1.1, 0.04, 0.52]} p={[6.8, 0.955, -25.66]} m={M.black} cast={false} />
-        <mesh material={waterMat} position={[6.8, 0.975, -25.66]} rotation-x={-Math.PI / 2}>
+        <mesh material={waterMat} position={[6.8, 0.985, -25.66]} rotation-x={-Math.PI / 2}>
           <planeGeometry args={[0.92, 0.38]} />
         </mesh>
         <Cyl rt={0.022} rb={0.026} h={0.3} seg={8} p={[6.8, 1.13, -25.88]} m={M.brass} />
@@ -301,7 +308,7 @@ function Kitchen() {
           )),
         )}
       </group>
-      <Frame p={[9.3, 1.9, -18.63]} ry={0} w={0.7} h={0.55} art="art2" />
+      <Frame p={[10.75, 1.9, -18.63]} ry={0} w={0.62} h={0.52} art="art2" />
     </group>
   )
 }
@@ -350,7 +357,7 @@ function Library() {
   const rug = useMemo(() => new THREE.MeshStandardMaterial({ map: getTexture('rugLiving'), color: '#5f5d57', roughness: 1 }), [])
   return (
     <group>
-      <mesh material={rug} position={[0.6, 0.012, -36.2]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={rug} position={[0.6, 0.018, -36.2]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[5.2, 3.4]} />
       </mesh>
       <Bookcase p={[-4.0, 0, -39.86]} w={2.65} />
@@ -487,7 +494,7 @@ function Bedroom1() {
   const rug = useMemo(() => new THREE.MeshStandardMaterial({ map: getTexture('rugBed'), color: '#8b8f95', roughness: 1 }), [])
   return (
     <group>
-      <mesh material={rug} position={[-8.4, y + 0.012, -21.9]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={rug} position={[-8.4, y + 0.018, -21.9]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[3.4, 2.8]} />
       </mesh>
       {/* four-poster bed against the west wall */}
@@ -541,8 +548,8 @@ function Bedroom1() {
         <Box s={[0.74, 0.06, 0.5]} p={[0, 0.46, 0]} m={M.iron} />
       </group>
       <Frame p={[-6.1, y + 1.85, -25.86]} ry={0} w={0.74} h={0.6} art="portrait" />
-      <Frame p={[-2.0, y + 1.85, -20.4]} ry={-Math.PI / 2} w={0.58} h={0.48} art="art2" />
-      <Frame p={[-2.0, y + 1.85, -23.8]} ry={-Math.PI / 2} w={0.58} h={0.48} art="art1" />
+      <Frame p={[-1.73, y + 1.85, -20.4]} ry={-Math.PI / 2} w={0.58} h={0.48} art="art2" />
+      <Frame p={[-1.73, y + 1.85, -23.8]} ry={-Math.PI / 2} w={0.58} h={0.48} art="art1" />
     </group>
   )
 }
@@ -555,9 +562,11 @@ function Bathroom() {
       {/* clawfoot tub along the north wall */}
       <group position={[3.95, y, -23.7]}>
         <Box s={[1.9, 0.62, 0.96]} p={[0, 0.42, 0]} m={M.porcelain} />
-        <Box s={[1.74, 0.06, 0.8]} p={[0, 0.705, 0]} m={waterMat} cast={false} />
         <Box s={[1.98, 0.08, 1.04]} p={[0, 0.75, 0]} m={M.porcelain} />
-        <Box s={[1.74, 0.12, 0.82]} p={[0, 0.78, 0]} m={M.black} cast={false} />
+        <Box s={[1.7, 0.04, 0.76]} p={[0, 0.785, 0]} m={M.black} cast={false} />
+        <mesh material={waterMat} position={[0, 0.812, 0]} rotation-x={-Math.PI / 2}>
+          <planeGeometry args={[1.64, 0.7]} />
+        </mesh>
         {[[-0.82, -0.38], [0.82, -0.38], [-0.82, 0.38], [0.82, 0.38]].map(([x, z]) => (
           <Sph key={`${x}-${z}`} rad={0.1} p={[x, 0.08, z]} s={[1, 0.9, 1]} m={M.brass} cast />
         ))}
@@ -602,7 +611,7 @@ function Bedroom2() {
   const rug = useMemo(() => new THREE.MeshStandardMaterial({ map: getTexture('rugBed'), color: '#8d8a84', roughness: 1 }), [])
   return (
     <group>
-      <mesh material={rug} position={[6.6, y + 0.012, -28.0]} rotation-x={-Math.PI / 2} receiveShadow>
+      <mesh material={rug} position={[6.6, y + 0.018, -28.0]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[3.2, 3.0]} />
       </mesh>
       {/* narrow bed */}
@@ -653,7 +662,7 @@ function Bedroom2() {
         <Box s={[0.84, 0.06, 0.54]} p={[0, 0.48, 0]} m={M.darkWood} />
       </group>
       <Frame p={[10.4, y + 1.9, -24.73]} ry={0} w={0.66} h={0.54} art="art1" />
-      <Frame p={[2.4, y + 1.85, -28.6]} ry={Math.PI / 2} w={0.56} h={0.46} art="art2" />
+      <Frame p={[1.73, y + 1.85, -26.4]} ry={Math.PI / 2} w={0.56} h={0.46} art="art2" />
       <Frame p={[6.6, y + 1.9, -24.73]} ry={0} w={0.6} h={0.44} art="art2" />
     </group>
   )

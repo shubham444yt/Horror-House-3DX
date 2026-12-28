@@ -157,8 +157,13 @@ export function Dust() {
     return { positions, base, phases, geo }
   }, [count])
   const matRef = useRef()
+  const accRef = useRef(0)
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    // Throttle particle vertex updates (~20 Hz) to eliminate per-frame bufferSubData stutter.
+    accRef.current += delta
+    if (accRef.current < 0.05) return
+    accRef.current = 0
     const t = state.clock.elapsedTime
     const amp = reduced ? 0.35 : 1
     const pos = geo.attributes.position
@@ -233,23 +238,24 @@ export function LightShafts() {
 }
 
 const POOLS = [
-  { p: [5.4, 0.014, 1.9], s: [2.9, 2.7], o: 0.13 },
-  { p: [-7.0, 0.014, 3.5], s: [2.5, 2.5], o: 0.12 },
-  { p: [-1.2, 0.014, -13.4], s: [3.6, 4.6], o: 0.16 },
-  { p: [0.3, 0.014, -36.6], s: [3.4, 3.2], o: 0.14 },
-  { p: [-9.4, 0.014, -22.3], s: [2.8, 3.2], o: 0.12 },
-  { p: [-6.6, 3.014, -22.0], s: [2.6, 2.6], o: 0.1 },
-  { p: [6.6, 3.014, -28.6], s: [2.6, 2.4], o: 0.1 },
+  { p: [5.4, 0.026, 1.9], s: [2.9, 2.7], o: 0.13 },
+  { p: [-7.0, 0.026, 3.5], s: [2.5, 2.5], o: 0.12 },
+  { p: [-1.2, 0.026, -13.4], s: [3.6, 4.6], o: 0.16 },
+  { p: [0.3, 0.026, -36.6], s: [3.4, 3.2], o: 0.14 },
+  { p: [-9.4, 0.026, -22.3], s: [2.8, 3.2], o: 0.12 },
+  { p: [-6.6, 3.026, -22.0], s: [2.6, 2.6], o: 0.1 },
+  { p: [6.6, 3.026, -28.6], s: [2.6, 2.4], o: 0.1 },
 ]
 
 // Elongated cold reflections that read as window light smeared across damp boards.
+// Separate y slightly per entry so overlapping streaks (e.g. s0 and s2) never z-fight.
 const STREAKS = [
-  { p: [5.4, 0.016, 0.9], s: [2.3, 3.7], o: 0.14 },
-  { p: [-7.8, 0.016, 3.4], s: [3.8, 2.2], o: 0.14 },
-  { p: [7.7, 0.016, 3.4], s: [3.2, 1.9], o: 0.12 },
-  { p: [-1.6, 0.016, -12.6], s: [2.2, 5.4], o: 0.14 },
-  { p: [0, 0.016, -35.4], s: [2.6, 4.8], o: 0.13 },
-  { p: [-9.8, 0.016, -22.4], s: [3.6, 2.0], o: 0.11 },
+  { p: [5.4, 0.032, 0.9], s: [2.3, 3.7], o: 0.14 },
+  { p: [-7.8, 0.034, 3.4], s: [3.8, 2.2], o: 0.14 },
+  { p: [7.7, 0.036, 3.4], s: [3.2, 1.9], o: 0.12 },
+  { p: [-1.6, 0.038, -12.6], s: [2.2, 5.4], o: 0.14 },
+  { p: [0, 0.04, -35.4], s: [2.6, 4.8], o: 0.13 },
+  { p: [-9.8, 0.042, -22.4], s: [3.6, 2.0], o: 0.11 },
 ]
 
 export function MoonPools() {
@@ -265,6 +271,9 @@ export function MoonPools() {
             transparent
             opacity={p.o}
             depthWrite={false}
+            polygonOffset
+            polygonOffsetFactor={-2}
+            polygonOffsetUnits={-2}
             blending={THREE.AdditiveBlending}
           />
         </mesh>
@@ -278,6 +287,9 @@ export function MoonPools() {
             transparent
             opacity={p.o}
             depthWrite={false}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-1}
             blending={THREE.AdditiveBlending}
           />
         </mesh>

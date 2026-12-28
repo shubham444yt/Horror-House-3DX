@@ -22,8 +22,10 @@ export function getMaterials() {
     paperBed: std('paperBed', { color: '#c7bdbc', roughness: 0.95 }),
     brick: std('brick', { color: '#b8b2ac' }),
     wainscot: std('wainscot', { color: '#b3a79c', roughness: 0.7, metalness: 0.08 }),
-    ceiling: std('ceiling', { color: '#8b8578', side: THREE.DoubleSide }),
-    ceilingDark: std('ceiling', { color: '#5d5a54', side: THREE.DoubleSide }),
+    // Flat ceilings face downward only (FrontSide) so they never bleed through upper floors.
+    ceiling: std('ceiling', { color: '#8b8578', side: THREE.FrontSide }),
+    ceilingDark: std('ceiling', { color: '#5d5a54', side: THREE.FrontSide }),
+    ceilingDouble: std('ceiling', { color: '#8b8578', side: THREE.DoubleSide }),
     // floors
     woodFloor: std('woodFloor', { color: '#b3a091', roughness: 0.55, metalness: 0.2 }),
     woodFloorDim: std('woodFloor', { color: '#94857a', roughness: 0.6, metalness: 0.16 }),

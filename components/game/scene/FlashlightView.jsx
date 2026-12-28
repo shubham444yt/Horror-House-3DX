@@ -46,9 +46,9 @@ export default function FlashlightView() {
         intensity={0}
         castShadow={quality !== 'low'}
         shadow-mapSize={[mapSize, mapSize]}
-        shadow-bias={-0.0006}
-        shadow-normalBias={0.035}
-        shadow-camera-near={0.1}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.045}
+        shadow-camera-near={0.25}
         shadow-camera-far={28}
       />
       <object3D ref={target} />

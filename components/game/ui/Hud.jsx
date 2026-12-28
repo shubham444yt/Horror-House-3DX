@@ -79,42 +79,76 @@ export default function Hud() {
 
   useEffect(() => {
     let raf
+    const prev = {}
     const loop = () => {
       const st = useGame.getState()
       const playing = st.phase === 'playing'
       const p = runtime.player
       const f = runtime.flashlight
-      if (staminaRef.current) staminaRef.current.style.width = `${Math.round(p.stamina * 100)}%`
-      if (breathRowRef.current) {
-        const show = playing && (p.stamina < 0.995 || p.sprinting)
-        breathRowRef.current.style.opacity = show ? '1' : '0.28'
+
+      const stam = Math.round(p.stamina * 100)
+      if (staminaRef.current && prev.stam !== stam) {
+        prev.stam = stam
+        staminaRef.current.style.width = `${stam}%`
       }
-      if (batteryRef.current) {
-        batteryRef.current.style.width = `${Math.round(f.battery * 100)}%`
-        batteryRef.current.style.background = f.battery < 0.22 ? 'rgba(196,84,70,0.95)' : f.on ? 'rgba(159,227,255,0.85)' : 'rgba(142,162,166,0.4)'
+      const showBreath = playing && (p.stamina < 0.995 || p.sprinting) ? '1' : '0.28'
+      if (breathRowRef.current && prev.showBreath !== showBreath) {
+        prev.showBreath = showBreath
+        breathRowRef.current.style.opacity = showBreath
       }
-      if (battPctRef.current) battPctRef.current.textContent = f.on ? `${Math.round(f.battery * 100)}` : 'off'
-      if (crossRef.current) {
-        crossRef.current.style.opacity = playing && !p.hideId ? (st.prompt ? '0.95' : '0.34') : '0'
-        crossRef.current.style.transform = `translate(-50%, -50%) scale(${st.prompt ? 1.5 : 1})`
+      const batt = Math.round(f.battery * 100)
+      const battColor = f.battery < 0.22 ? 'rgba(196,84,70,0.95)' : f.on ? 'rgba(159,227,255,0.85)' : 'rgba(142,162,166,0.4)'
+      if (batteryRef.current && (prev.batt !== batt || prev.battColor !== battColor)) {
+        prev.batt = batt
+        prev.battColor = battColor
+        batteryRef.current.style.width = `${batt}%`
+        batteryRef.current.style.background = battColor
       }
-      if (lockRef.current) {
-        const show = playing && !input.locked && !mobile
-        lockRef.current.style.opacity = show ? '1' : '0'
-        if (show) {
-          lockRef.current.textContent = input.fallback ? 'Hold the right mouse button to look around' : 'Click to look around'
-        }
+      const battTxt = f.on ? `${batt}` : 'off'
+      if (battPctRef.current && prev.battTxt !== battTxt) {
+        prev.battTxt = battTxt
+        battPctRef.current.textContent = battTxt
+      }
+      const crossOp = playing && !p.hideId ? (st.prompt ? '0.95' : '0.34') : '0'
+      const crossScale = st.prompt ? 1.5 : 1
+      if (crossRef.current && (prev.crossOp !== crossOp || prev.crossScale !== crossScale)) {
+        prev.crossOp = crossOp
+        prev.crossScale = crossScale
+        crossRef.current.style.opacity = crossOp
+        crossRef.current.style.transform = `translate(-50%, -50%) scale(${crossScale})`
+      }
+      const showLock = playing && !input.locked && !mobile
+      const lockOp = showLock ? '1' : '0'
+      const lockTxt = showLock ? (input.fallback ? 'Hold the right mouse button to look around' : 'Click to look around') : ''
+      if (lockRef.current && (prev.lockOp !== lockOp || prev.lockTxt !== lockTxt)) {
+        prev.lockOp = lockOp
+        prev.lockTxt = lockTxt
+        lockRef.current.style.opacity = lockOp
+        if (showLock) lockRef.current.textContent = lockTxt
       }
       const gun = runtime.gun
       const reloading = playing && gun.owned && gun.reloadT > 0
       const canReload = playing && gun.owned && !reloading && gun.ammo < SPECTRAL_START_AMMO
-      if (reloadRowRef.current) reloadRowRef.current.style.opacity = reloading ? '1' : '0'
+      const relOp = reloading ? '1' : '0'
+      if (reloadRowRef.current && prev.relOp !== relOp) {
+        prev.relOp = relOp
+        reloadRowRef.current.style.opacity = relOp
+      }
       if (reloadBarRef.current && reloading) {
         const dur = gun.reloadDur || 1.35
-        const pct = Math.max(0, Math.min(1, 1 - gun.reloadT / dur))
-        reloadBarRef.current.style.width = `${Math.round(pct * 100)}%`
+        const pct = Math.max(0, Math.min(100, Math.round((1 - gun.reloadT / dur) * 100)))
+        if (prev.relPct !== pct) {
+          prev.relPct = pct
+          reloadBarRef.current.style.width = `${pct}%`
+        }
+      } else {
+        prev.relPct = -1
       }
-      if (reloadPromptRef.current) reloadPromptRef.current.style.opacity = canReload ? '1' : '0'
+      const relPromptOp = canReload ? '1' : '0'
+      if (reloadPromptRef.current && prev.relPromptOp !== relPromptOp) {
+        prev.relPromptOp = relPromptOp
+        reloadPromptRef.current.style.opacity = relPromptOp
+      }
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
