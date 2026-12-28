@@ -21,9 +21,17 @@ export default function ScreenEffects() {
       const active = phase === 'playing' || phase === 'paused' || phase === 'note' || phase === 'jumpscare'
       if (vigRef.current) vigRef.current.style.opacity = String(active ? 0.8 + fear * 0.2 : 0.92)
       if (fearRef.current) {
-        const pulse = 0.72 + 0.28 * Math.sin(runtime.time * (1.5 + fear * 2.3))
-        const v = Math.max(0, fear - 0.32) * 1.45 * pulse
-        fearRef.current.style.opacity = String(Math.min(1, v))
+        if (runtime.mode === 'nightmare') {
+          const hb = runtime.heartbeat
+          const closeK = Math.max(0, (hb.bpm - 110) / 80)
+          const pulse = hb.beatPulse || 0
+          const v = Math.max(0, (fear - 0.15) * 0.95) + closeK * (0.42 + pulse * 0.52)
+          fearRef.current.style.opacity = String(Math.min(1, v))
+        } else {
+          const pulse = 0.72 + 0.28 * Math.sin(runtime.time * (1.5 + fear * 2.3))
+          const v = Math.max(0, fear - 0.32) * 1.45 * pulse
+          fearRef.current.style.opacity = String(Math.min(1, v))
+        }
       }
       if (fadeRef.current) fadeRef.current.style.opacity = String(runtime.fade.value)
       if (hideRef.current) {

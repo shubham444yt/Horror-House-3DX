@@ -66,6 +66,8 @@ const SPRITES = [
 ]
 
 export function FogSprites() {
+  const mode = useGame((s) => s.mode)
+  const nm = mode === 'nightmare'
   const refs = useRef([])
   const matRefs = useRef([])
   const tex = useMemo(() => clampedGlow(), [])
@@ -98,7 +100,7 @@ export function FogSprites() {
               matRefs.current[i] = m
             }}
             map={tex}
-            color="#6a8e9b"
+            color={nm ? '#7a191c' : '#6a8e9b'}
             transparent
             opacity={sp.o}
             depthWrite={false}
@@ -112,6 +114,8 @@ export function FogSprites() {
 export function Dust() {
   const quality = useGame((s) => s.settings.quality)
   const reduced = useGame((s) => s.settings.reducedMotion)
+  const mode = useGame((s) => s.mode)
+  const nm = mode === 'nightmare'
   const count = quality === 'low' ? 150 : quality === 'high' ? 420 : 280
   const { positions, base, phases, geo } = useMemo(() => {
     const positions = new Float32Array(count * 3)
@@ -182,7 +186,7 @@ export function Dust() {
       <pointsMaterial
         ref={matRef}
         map={clampedGlow()}
-        color="#d5edf5"
+        color={nm ? '#ff5c57' : '#d5edf5'}
         size={0.038}
         sizeAttenuation
         transparent
@@ -203,6 +207,8 @@ const SHAFTS = [
 ]
 
 export function LightShafts() {
+  const mode = useGame((s) => s.mode)
+  const nm = mode === 'nightmare'
   const mats = useRef([])
   const tex = useMemo(() => shaftTexture(), [])
   useFrame((state) => {
@@ -222,7 +228,7 @@ export function LightShafts() {
                 mats.current[i] = m
               }}
               map={tex}
-              color="#a6e0f6"
+              color={nm ? '#b8252a' : '#a6e0f6'}
               transparent
               opacity={s.op}
               depthWrite={false}
@@ -259,6 +265,8 @@ const STREAKS = [
 ]
 
 export function MoonPools() {
+  const mode = useGame((s) => s.mode)
+  const nm = mode === 'nightmare'
   const tex = useMemo(() => clampedGlow(), [])
   return (
     <group>
@@ -267,7 +275,7 @@ export function MoonPools() {
           <planeGeometry args={p.s} />
           <meshBasicMaterial
             map={tex}
-            color="#93d4ec"
+            color={nm ? '#a61e22' : '#93d4ec'}
             transparent
             opacity={p.o}
             depthWrite={false}
@@ -283,7 +291,7 @@ export function MoonPools() {
           <planeGeometry args={p.s} />
           <meshBasicMaterial
             map={tex}
-            color="#8ccde6"
+            color={nm ? '#8c1418' : '#8ccde6'}
             transparent
             opacity={p.o}
             depthWrite={false}

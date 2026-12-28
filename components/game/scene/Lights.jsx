@@ -18,6 +18,8 @@ const HIGH_ONLY_SPOTS = new Set(['winKitchen', 'winBed1', 'winBed2'])
 
 export default function Lights() {
   const quality = useGame((s) => s.settings.quality)
+  const mode = useGame((s) => s.mode)
+  const nm = mode === 'nightmare'
   const pointRefs = useRef({})
   const spotRefs = useRef({})
   const targets = useMemo(() => {
@@ -33,7 +35,8 @@ export default function Lights() {
   const glowMats = useRef({})
 
   const lowQ = quality === 'low'
-  const qf = lowQ ? 0.72 : quality === 'high' ? 1.06 : 0.95
+  const qf = (lowQ ? 0.72 : quality === 'high' ? 1.06 : 0.95) * (nm ? 0.48 : 1)
+  const pMul = nm ? 0.72 : 1
   const warm = '#ffc27a'
 
   useFrame(() => {
@@ -49,7 +52,7 @@ export default function Lights() {
         mul *= 0.9 + 0.1 * Math.sin(t * 31)
       }
       const light = pointRefs.current[def.id]
-      if (light) light.intensity = def.base * mul
+      if (light) light.intensity = def.base * mul * pMul
       const bm = bulbMats.current[def.id]
       if (bm) bm.emissiveIntensity = 3.4 * mul
       const gm = glowMats.current[def.id]
@@ -69,7 +72,9 @@ export default function Lights() {
 
   return (
     <group>
-      {LIGHTS.map((def) => (
+      {LIGHTS.map((def) => {
+        const lCol = nm ? (def.id === 'chamber' ? '#ff2424' : '#d91f1c') : def.color
+        return (
         <group key={def.id}>
           {!(lowQ && LOW_SKIP_LIGHTS.has(def.id)) && !(quality === 'medium' && MEDIUM_SKIP_LIGHTS.has(def.id)) && (
             <pointLight
@@ -77,8 +82,8 @@ export default function Lights() {
                 pointRefs.current[def.id] = el
               }}
               position={def.pos}
-              color={def.color}
-              intensity={def.base}
+              color={lCol}
+              intensity={def.base * pMul}
               distance={def.distance}
               decay={def.decay}
             />
@@ -86,6 +91,7 @@ export default function Lights() {
           <group>
             <BulbFactory
               def={def}
+              colorOverride={nm ? lCol : null}
               onMat={(m) => {
                 bulbMats.current[def.id] = m
               }}
@@ -97,7 +103,7 @@ export default function Lights() {
                 if (m) glowMats.current[def.id] = m
               }}
               map={glowTexture()}
-              color={def.color}
+              color={lCol}
               transparent
               opacity={0.3}
               depthWrite={false}
@@ -106,7 +112,8 @@ export default function Lights() {
             />
           </sprite>
         </group>
-      ))}
+        )
+      })}
 
       {WINDOW_LIGHTS.map((def) => {
         if (lowQ && !LOW_SPOTS.has(def.id)) return null
@@ -120,7 +127,7 @@ export default function Lights() {
               }}
               position={def.pos}
               target={targets[def.id]}
-              color={def.color}
+              color={nm ? '#a81b20' : def.color}
               intensity={def.base * qf}
               distance={def.distance}
               angle={def.angle}
@@ -150,19 +157,19 @@ function glowTexture() {
 }
 
 // Bulb meshes with their own emissive material so brightness can follow the light.
-function BulbFactory({ def, onMat }) {
+function BulbFactory({ def, colorOverride = null, onMat }) {
   const M = getMaterials()
   const mat = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({
-      color: '#2a1d12',
-      emissive: def.id === 'basement' || def.id === 'landing' ? '#ffe0b0' : def.color,
+      color: colorOverride ? '#280708' : '#2a1d12',
+      emissive: colorOverride || (def.id === 'basement' || def.id === 'landing' ? '#ffe0b0' : def.color),
       emissiveIntensity: 3,
       roughness: 0.8,
       transparent: false,
     })
     onMat(m)
     return m
-  }, [def, onMat])
+  }, [def, colorOverride, onMat])
 
   const [x, y, z] = def.pos
   const topY = def.hang ?? (y > CEIL_H + 0.4 ? 6.0 : CEIL_H)

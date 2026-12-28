@@ -588,10 +588,153 @@
   text-shadow: 0 2px 40px rgba(0, 0, 0, 0.9), 0 0 60px rgba(159, 227, 255, 0.12);
 }
 
+/* ---------------------------------------------------------------------------
+   Nightmare Mode button, title blood-drip animations, and horror overlays.
+--------------------------------------------------------------------------- */
+.nm-entry-btn {
+  position: relative;
+  color: #dc2626 !important;
+  text-shadow: 0 0 12px rgba(185, 28, 28, 0.55);
+}
+.nm-entry-btn::before {
+  background: #ef4444 !important;
+}
+.nm-entry-btn:hover:not(:disabled),
+.nm-entry-btn:focus-visible:not(:disabled) {
+  color: #ff4444 !important;
+  text-shadow: 0 0 18px rgba(255, 32, 32, 0.95), 0 0 32px rgba(153, 27, 27, 0.7);
+  animation: nm-hover-flicker 0.22s infinite alternate;
+}
+
+.nm-entry-drips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.nm-entry-drip {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 0 999px 999px;
+  background: #b91c1c;
+  animation: nm-drip-fall 2.8s ease-in infinite;
+}
+
+.nm-title-glow {
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.95), -2px 0 0 rgba(255, 28, 28, 0.16), 2px 0 0 rgba(120, 220, 255, 0.12);
+}
+
+.nm-title-red {
+  text-shadow: 0 0 32px rgba(220, 20, 24, 0.72), 0 2px 24px rgba(0, 0, 0, 0.95);
+}
+
+.nm-blood-drip {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: var(--drip-h, 24px);
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(180deg, #991b1b 0%, #dc2626 75%, #ef4444 100%);
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.7);
+  transform-origin: top;
+  animation: nm-blood-stretch 3.6s ease-in-out infinite;
+}
+
+.nm-menu-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  padding: 0.42rem 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(242, 205, 205, 0.76);
+  transition: color 180ms ease, letter-spacing 180ms ease, text-shadow 180ms ease;
+  text-align: left;
+}
+.nm-menu-btn-primary {
+  color: #f87171;
+  text-shadow: 0 0 14px rgba(220, 38, 38, 0.55);
+}
+.nm-menu-btn:hover:not(:disabled),
+.nm-menu-btn:focus-visible:not(:disabled) {
+  color: #ff4444;
+  letter-spacing: 0.3em;
+  text-shadow: 0 0 18px rgba(255, 36, 36, 0.85);
+  outline: none;
+}
+.nm-menu-btn:disabled {
+  color: rgba(160, 100, 100, 0.32);
+  cursor: default;
+}
+
+.nm-svg-drip {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: nm-svg-drip-stretch 4.2s ease-in-out infinite;
+}
+
+.nm-glitch-bar {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 60, 60, 0.25) 28%, rgba(200, 240, 255, 0.18) 52%, transparent 82%);
+  opacity: 0.65;
+  animation: nm-glitch-scan 7s steps(2) infinite;
+}
+
+@keyframes nm-svg-drip-stretch {
+  0%, 100% { transform: scaleY(0.82); opacity: 0.92; }
+  50% { transform: scaleY(1.16); opacity: 1; }
+}
+
+@keyframes nm-glitch-scan {
+  0%, 88%, 100% { opacity: 0; transform: translateY(0); }
+  90% { opacity: 0.7; transform: translateY(-22vh); }
+  94% { opacity: 0.45; transform: translateY(6vh); }
+  97% { opacity: 0; }
+}
+
+.nm-scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(120, 8, 12, 0.08) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+  opacity: 0.5;
+}
+
+@keyframes nm-drip-fall {
+  0% { height: 2px; opacity: 0.8; transform: translateY(0); }
+  55% { height: 10px; opacity: 0.95; transform: translateY(0); }
+  85% { height: 4px; opacity: 0.7; transform: translateY(9px); }
+  100% { height: 2px; opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes nm-blood-stretch {
+  0%, 15% { transform: scaleY(0.25); opacity: 0.78; }
+  65% { transform: scaleY(1); opacity: 0.98; }
+  85% { transform: scaleY(1.12); opacity: 0.88; }
+  100% { transform: scaleY(0.25); opacity: 0.78; }
+}
+
+@keyframes nm-hover-flicker {
+  0% { opacity: 1; }
+  100% { opacity: 0.82; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-rise,
   .anim-fade,
-  .anim-note {
+  .anim-note,
+  .nm-entry-drip,
+  .nm-blood-drip {
     animation: none;
   }
 }

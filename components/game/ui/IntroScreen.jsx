@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { beginFromIntro, quitToTitle } from '@/lib/game/engine'
 import { requestMobileImmersive } from '@/lib/game/device'
+import { useGame } from '@/lib/game/store'
 import { useMobileDevice } from '../useMobileDevice'
 
 const LINES = [
@@ -10,6 +11,13 @@ const LINES = [
   'The letter said the house on March Lane had stood empty for forty years.',
   'It also said that Eleanor Thorne never left it.',
   'You have until dawn. Find the key. Find the truth. Do not let her find you.',
+]
+
+const NIGHTMARE_LINES = [
+  'NIGHTMARE MODE.',
+  'The walls are bleeding. Every door remembers the screaming.',
+  'She hears your footsteps, your gunshots, and your racing heart.',
+  'Five illuminated shots to banish her. Don’t turn around.',
 ]
 
 const CONTROLS = [
@@ -25,6 +33,9 @@ const CONTROLS = [
 
 export default function IntroScreen() {
   const [skipped, setSkipped] = useState(false)
+  const mode = useGame((s) => s.mode)
+  const nm = mode === 'nightmare'
+  const activeLines = nm ? NIGHTMARE_LINES : LINES
   const { mobile } = useMobileDevice()
   const styleFor = (i, base) => (skipped ? { animation: 'none', opacity: 1 } : { animationDelay: `${base + i * 0.95}s`, animationDuration: '1.2s' })
   const enter = () => {
@@ -35,16 +46,17 @@ export default function IntroScreen() {
   return (
     <section
       className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-ink px-6 py-10 text-center"
-      style={
-        mobile
+      style={{
+        ...(nm ? { background: 'radial-gradient(ellipse at 50% 45%, #260506 0%, #090102 60%, #000000 100%)' } : {}),
+        ...(mobile
           ? {
               paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)',
               paddingRight: 'calc(env(safe-area-inset-right, 0px) + 18px)',
               paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)',
               paddingLeft: 'calc(env(safe-area-inset-left, 0px) + 18px)',
             }
-          : undefined
-      }
+          : {}),
+      }}
       aria-label="Introduction"
     >
       {!skipped && (
@@ -56,7 +68,7 @@ export default function IntroScreen() {
         </button>
       )}
       <div className={mobile ? 'max-w-xl space-y-2' : 'max-w-xl space-y-4 sm:space-y-5'}>
-        {LINES.map((l, i) => (
+        {activeLines.map((l, i) => (
           <p
             key={i}
             className={
@@ -66,7 +78,7 @@ export default function IntroScreen() {
             }
             style={styleFor(i, 0.35)}
           >
-            {i === 3 ? <em className="text-window/90">{l}</em> : l}
+            {i === 3 ? <em className={nm ? 'text-red-500' : 'text-window/90'}>{l}</em> : l}
           </p>
         ))}
       </div>
@@ -89,8 +101,8 @@ export default function IntroScreen() {
           </ul>
         )}
         <div className={mobile ? 'mt-4 flex flex-wrap items-center justify-center gap-5' : 'mt-8 flex flex-wrap items-center justify-center gap-5'}>
-          <button className="act-btn act-btn-primary" onClick={enter}>
-            Enter the house
+          <button className={nm ? 'act-btn border-red-500/80 bg-red-700/80 text-white hover:bg-red-600' : 'act-btn act-btn-primary'} onClick={enter}>
+            {nm ? 'Enter the nightmare' : 'Enter the house'}
           </button>
           <button className="menu-btn" onClick={() => quitToTitle()}>
             Back

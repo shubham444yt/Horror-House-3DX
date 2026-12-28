@@ -25,6 +25,8 @@ function fmtTime(t) {
 
 export default function EndingScreen() {
   const ending = useGame((s) => s.ending) || { clues: 0, trueEnding: false, time: 0 }
+  const mode = useGame((s) => s.mode)
+  const nm = mode === 'nightmare'
   const trueEnd = !!ending.trueEnding
   const paragraphs = trueEnd ? TRUE_ENDING : PARTIAL_ENDING
   const missing = 3 - (ending.clues || 0)
@@ -35,7 +37,9 @@ export default function EndingScreen() {
       aria-label="Escape ending"
     >
       <div className="m-auto w-full max-w-2xl" style={{ animation: 'fade-in 1.9s ease 1.1s both' }}>
-        <p className="eyebrow">Dawn · March Lane</p>
+        <p className={nm ? 'font-mono text-[10px] uppercase tracking-[0.38em] text-red-500' : 'eyebrow'}>
+          {nm ? 'Dawn · Nightmare Survived' : 'Dawn · March Lane'}
+        </p>
         <h2 className="mt-3 font-serif text-[clamp(2.7rem,7.5vw,5.2rem)] font-light leading-[0.95] text-bone text-balance">
           {trueEnd ? (
             <>

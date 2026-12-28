@@ -5,7 +5,9 @@ import { runtime } from '@/lib/game/runtime'
 import { useGame } from '@/lib/game/store'
 import { input } from '@/lib/game/input'
 import { SPECTRAL_CAP, SPECTRAL_START_AMMO } from '@/lib/game/plan'
+import { getModeConfig } from '@/lib/game/modes'
 import { useMobileDevice } from '../useMobileDevice'
+import HeartbeatHud from './HeartbeatHud'
 
 function Marker({ done }) {
   return (
@@ -20,19 +22,23 @@ function Marker({ done }) {
   )
 }
 
-function Tracker({ progress, hide, compact = false }) {
+function Tracker({ progress, hide, mode = 'normal', compact = false }) {
+  const nm = mode === 'nightmare'
+  const maxHp = getModeConfig(mode).ghostHp
   const clues = ['letter', 'diary', 'ledger'].filter((k) => progress.clues[k]).length
   const defeated = !!progress.ghostDefeated
-  const hp = defeated ? 0 : Math.max(0, Math.min(3, progress.ghostHp ?? 3))
+  const hp = defeated ? 0 : Math.max(0, Math.min(maxHp, progress.ghostHp ?? maxHp))
   const rows = [
     { done: clues >= 3, label: `Truths uncovered — ${clues} of 3` },
-    { done: defeated, label: defeated ? 'The ghost is banished' : `Banish the ghost — ${hp} of 3` },
+    { done: defeated, label: defeated ? (nm ? 'The nightmare is banished' : 'The ghost is banished') : `${nm ? 'Banish the nightmare' : 'Banish the ghost'} — ${hp} of ${maxHp}` },
     { done: false, label: defeated ? 'The front door is unlocked' : 'The front door will not open' },
   ]
-  const objective = hide ? 'Hold still. Breathe slowly.' : defeated ? 'Escape the mansion.' : 'Get out before dawn.'
+  const objective = hide ? 'Hold still. Breathe slowly.' : defeated ? 'Escape the mansion.' : nm ? 'Survive the nightmare.' : 'Get out before dawn.'
   return (
     <div className={compact ? 'pointer-events-none max-w-[205px]' : 'pointer-events-none absolute left-5 top-5 z-20 max-w-[300px] sm:left-7 sm:top-7'}>
-      <p className="eyebrow">The Hollow House</p>
+      <p className={nm ? 'font-mono text-[10px] uppercase tracking-[0.38em] text-red-500/90' : 'eyebrow'}>
+        {nm ? 'The Hollow House · Nightmare' : 'The Hollow House'}
+      </p>
       <p className={compact ? 'mt-1.5 font-serif text-[18px] leading-[1.15] text-bone/95 text-pretty' : 'mt-2 font-serif text-[22px] leading-[1.15] text-bone/95 text-pretty sm:text-[25px]'}>
         {objective}
       </p>
@@ -59,6 +65,9 @@ function Tracker({ progress, hide, compact = false }) {
 
 export default function Hud() {
   const phase = useGame((s) => s.phase)
+  const mode = useGame((s) => s.mode)
+  const nm = mode === 'nightmare'
+  const ammoCap = getModeConfig(mode).ammoCap
   const prompt = useGame((s) => s.prompt)
   const hint = useGame((s) => s.hint)
   const subtitle = useGame((s) => s.subtitle)
@@ -197,12 +206,12 @@ export default function Hud() {
                 top: 'calc(env(safe-area-inset-top, 0px) + 10px)',
               }}
             >
-              <Tracker progress={progress} hide={!!hide} compact />
+              <Tracker progress={progress} hide={!!hide} mode={mode} compact />
               <div className="space-y-2">{statusBars}</div>
             </div>
           ) : (
             <>
-              <Tracker progress={progress} hide={!!hide} />
+              <Tracker progress={progress} hide={!!hide} mode={mode} />
 
               {/* status: breath + light */}
               <div className="pointer-events-none absolute bottom-5 left-5 z-20 w-[188px] space-y-2.5 sm:bottom-7 sm:left-7">
@@ -210,6 +219,24 @@ export default function Hud() {
               </div>
             </>
           )}
+
+          {/* Heartbeat indicator — top-right corner (Nightmare Mode only) */}
+          {nm &&
+            (mobile ? (
+              <div
+                className="pointer-events-none absolute z-20"
+                style={{
+                  right: 'calc(env(safe-area-inset-right, 0px) + 12px)',
+                  top: 'calc(env(safe-area-inset-top, 0px) + 64px)',
+                }}
+              >
+                <HeartbeatHud compact />
+              </div>
+            ) : (
+              <div className="pointer-events-none absolute right-7 top-5 z-20 sm:top-7">
+                <HeartbeatHud />
+              </div>
+            ))}
 
           {/* hint / toast */}
           <div
@@ -245,13 +272,13 @@ export default function Hud() {
                 className="pointer-events-none absolute z-20 text-right"
                 style={{
                   right: 'calc(env(safe-area-inset-right, 0px) + 12px)',
-                  top: 'calc(env(safe-area-inset-top, 0px) + 68px)',
+                  top: nm ? 'calc(env(safe-area-inset-top, 0px) + 112px)' : 'calc(env(safe-area-inset-top, 0px) + 68px)',
                 }}
               >
-                <p className="eyebrow">Spectral pistol</p>
+                <p className={nm ? 'font-mono text-[10px] uppercase tracking-[0.38em] text-red-400/90' : 'eyebrow'}>Spectral pistol</p>
                 <p className="mt-1 font-serif text-[26px] leading-none text-window/90" aria-live="polite">
                   {progress.ammo ?? 0}
-                  <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.2em] text-fog/60">/ {SPECTRAL_CAP}</span>
+                  <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.2em] text-fog/60">/ {ammoCap}</span>
                 </p>
                 <div
                   ref={reloadRowRef}
@@ -265,10 +292,10 @@ export default function Hud() {
               </div>
             ) : (
               <div className="pointer-events-none absolute bottom-11 right-7 z-20 text-right">
-                <p className="eyebrow">Spectral pistol</p>
+                <p className={nm ? 'font-mono text-[10px] uppercase tracking-[0.38em] text-red-400/90' : 'eyebrow'}>Spectral pistol</p>
                 <p className="mt-1 font-serif text-[34px] leading-none text-window/90" aria-live="polite">
                   {progress.ammo ?? 0}
-                  <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.2em] text-fog/60">/ {SPECTRAL_CAP}</span>
+                  <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.2em] text-fog/60">/ {ammoCap}</span>
                 </p>
                 <div className="relative mt-1.5 h-5">
                   <div

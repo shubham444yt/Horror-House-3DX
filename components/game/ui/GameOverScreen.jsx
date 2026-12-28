@@ -4,7 +4,8 @@ import { useGame } from '@/lib/game/store'
 import { retryFromCheckpoint, quitToTitle } from '@/lib/game/engine'
 
 export default function GameOverScreen() {
-  const save = useGame((s) => s.save)
+  const mode = useGame((s) => s.mode)
+  const save = useGame((s) => (mode === 'nightmare' ? s.nightmareSave : s.save))
   const cp = save?.checkpoint
 
   return (

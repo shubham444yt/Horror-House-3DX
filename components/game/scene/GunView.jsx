@@ -156,7 +156,8 @@ export default function GunView() {
       mesh.visible = true
       const k = Math.max(0, 1 - tr.t / tr.life)
       mat.opacity = k * (tr.hit ? 0.95 : 0.7)
-      mat.color.set(tr.hit ? '#d9fbff' : '#7fd8ff')
+      if (runtime.mode === 'nightmare' && tr.hit) mat.color.set('#ff3b3b')
+      else mat.color.set(tr.hit ? '#d9fbff' : '#7fd8ff')
     }
   })
 

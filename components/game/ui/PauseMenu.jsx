@@ -8,7 +8,8 @@ import { useMobileDevice } from '../useMobileDevice'
 export default function PauseMenu() {
   const setSettingsOpen = useGame((s) => s.setSettingsOpen)
   const progress = useGame((s) => s.progress)
-  const save = useGame((s) => s.save)
+  const mode = useGame((s) => s.mode)
+  const save = useGame((s) => (mode === 'nightmare' ? s.nightmareSave : s.save))
   const clues = ['letter', 'diary', 'ledger'].filter((k) => progress.clues[k]).length
   const { mobile } = useMobileDevice()
   const resume = () => {
@@ -28,7 +29,9 @@ export default function PauseMenu() {
       aria-label="Paused"
     >
       <div className="anim-rise w-full max-w-md">
-        <p className="eyebrow">Paused</p>
+        <p className={mode === 'nightmare' ? 'font-mono text-[10px] uppercase tracking-[0.38em] text-red-500' : 'eyebrow'}>
+          {mode === 'nightmare' ? 'Paused · Nightmare Mode' : 'Paused'}
+        </p>
         <h2 className="mt-2 font-serif text-4xl font-light text-bone sm:text-5xl">The house waits.</h2>
         <p className="mt-3 font-mono text-[10px] uppercase leading-relaxed tracking-[0.2em] text-fog/70">
           Truths {clues}/3 · {progress.hasKey ? 'key found' : 'no key'} · last checkpoint: {save?.checkpoint?.label || '—'}

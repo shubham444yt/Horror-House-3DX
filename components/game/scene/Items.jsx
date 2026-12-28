@@ -49,6 +49,7 @@ export default function Items() {
   const hasKey = useGame((s) => s.progress.hasKey)
   const taken = useGame((s) => s.progress.taken)
   const gunOwned = useGame((s) => s.progress.gunOwned)
+  const mode = useGame((s) => s.mode)
   const keyRef = useRef(null)
   const gunRef = useRef(null)
   const markers = useRef([])
@@ -167,9 +168,10 @@ export default function Items() {
         </group>
       )}
 
-      {/* Spectral round caches: kitchen and basement */}
+      {/* Spectral round caches: kitchen, basement (+ extra Nightmare caches) */}
       {AMMO_PICKUPS.map((a) => {
         if (taken[a.id]) return null
+        if (a.nightmareOnly && mode !== 'nightmare') return null
         return (
           <group key={a.id} position={[a.point.x, a.point.y - 0.06, a.point.z]}>
             <mesh material={M.darkWood}>

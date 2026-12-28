@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { useGame } from '@/lib/game/store'
-import { newGame, continueGame } from '@/lib/game/engine'
+import { newGame, continueGame, enterNightmareTitle } from '@/lib/game/engine'
 import { audio } from '@/lib/game/audio'
 import { requestMobileImmersive } from '@/lib/game/device'
 import { useMobileDevice } from '../useMobileDevice'
@@ -116,6 +116,17 @@ export default function TitleScreen() {
             <button className="menu-btn" disabled={!cp} onClick={enterContinue}>
               Continue
               {cp && <span className="ml-2 font-mono text-[9px] tracking-[0.18em] text-fog/55">— {cp.label}</span>}
+            </button>
+            <button
+              className="menu-btn nm-entry-btn"
+              onClick={() => enterNightmareTitle()}
+            >
+              Nightmare Mode
+              <span className="nm-entry-drips" aria-hidden="true">
+                <span className="nm-entry-drip" style={{ left: '16%', animationDelay: '0s' }} />
+                <span className="nm-entry-drip" style={{ left: '48%', animationDelay: '0.9s' }} />
+                <span className="nm-entry-drip" style={{ left: '80%', animationDelay: '1.6s' }} />
+              </span>
             </button>
             <button className="menu-btn" onClick={() => setSettingsOpen(true)}>
               Settings

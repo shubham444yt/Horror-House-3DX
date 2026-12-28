@@ -5,10 +5,12 @@ import { Canvas } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGame } from '@/lib/game/store'
 import { audio } from '@/lib/game/audio'
+import { loadSave } from '@/lib/game/save'
 import SceneRoot from './scene/SceneRoot'
 import ScreenEffects from './ui/ScreenEffects'
 import Hud from './ui/Hud'
 import TitleScreen from './ui/TitleScreen'
+import NightmareTitleScreen from './ui/NightmareTitleScreen'
 import IntroScreen from './ui/IntroScreen'
 import PauseMenu from './ui/PauseMenu'
 import NoteReader from './ui/NoteReader'
@@ -50,6 +52,7 @@ class SceneBoundary extends Component {
 
 export default function GameApp() {
   const phase = useGame((s) => s.phase)
+  const mode = useGame((s) => s.mode)
   const settingsOpen = useGame((s) => s.settingsOpen)
   const creditsOpen = useGame((s) => s.creditsOpen)
   const quality = useGame((s) => s.settings.quality)
@@ -65,6 +68,11 @@ export default function GameApp() {
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 1100)
+    const st = useGame.getState()
+    const nSave = loadSave('normal')
+    const nmSave = loadSave('nightmare')
+    if (nSave) st.setSave(nSave)
+    if (nmSave) st.setNightmareSave(nmSave)
     return () => clearTimeout(t)
   }, [])
 
@@ -97,7 +105,7 @@ export default function GameApp() {
       <Hud />
       {mobile && <MobileControls />}
 
-      {phase === 'title' && <TitleScreen />}
+      {phase === 'title' && (mode === 'nightmare' ? <NightmareTitleScreen /> : <TitleScreen />)}
       {phase === 'intro' && <IntroScreen />}
       {phase === 'note' && <NoteReader />}
       {phase === 'paused' && <PauseMenu />}
