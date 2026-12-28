@@ -45,13 +45,15 @@ export default function TitleScreen() {
 
   return (
     <section
-      className="absolute inset-0 z-50 flex flex-col justify-between p-6 sm:p-10 lg:p-14"
+      className={`absolute inset-0 z-50 flex flex-col justify-between p-6 sm:p-10 lg:p-14${mobile ? ' overflow-y-auto overflow-x-hidden overscroll-contain' : ''}`}
       style={
         mobile
           ? {
-              paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)',
+              touchAction: 'pan-y',
+              WebkitOverflowScrolling: 'touch',
+              paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)',
               paddingRight: 'calc(env(safe-area-inset-right, 0px) + 16px)',
-              paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)',
+              paddingBottom: 'calc(max(env(safe-area-inset-bottom, 0px), 10px) + 10px)',
               paddingLeft: 'calc(env(safe-area-inset-left, 0px) + 16px)',
             }
           : undefined
@@ -82,7 +84,7 @@ export default function TitleScreen() {
             style={{
               animationDelay: '0.15s',
               animationDuration: '1.2s',
-              fontSize: mobile ? 'clamp(2.4rem, 13vh, 4.2rem)' : 'clamp(3rem, min(11vw, 15.5vh), 8.6rem)',
+              fontSize: mobile ? 'clamp(1.85rem, 9.5dvh, 3.0rem)' : 'clamp(3rem, min(11vw, 15.5vh), 8.6rem)',
             }}
           >
             <span className="block text-shadow-title" style={{ animation: 'title-breathe 7s ease-in-out infinite' }}>

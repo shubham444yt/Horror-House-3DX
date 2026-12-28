@@ -26,30 +26,57 @@ function Tracker({ progress, hide, mode = 'normal', compact = false }) {
   const nm = mode === 'nightmare'
   const maxHp = getModeConfig(mode).ghostHp
   const clues = ['letter', 'diary', 'ledger'].filter((k) => progress.clues[k]).length
+  const hasKey = !!progress.hasKey
   const defeated = !!progress.ghostDefeated
+  const canEscape = clues >= 3 && hasKey && defeated
   const hp = defeated ? 0 : Math.max(0, Math.min(maxHp, progress.ghostHp ?? maxHp))
   const rows = [
-    { done: clues >= 3, label: `Truths uncovered — ${clues} of 3` },
-    { done: defeated, label: defeated ? (nm ? 'The nightmare is banished' : 'The ghost is banished') : `${nm ? 'Banish the nightmare' : 'Banish the ghost'} — ${hp} of ${maxHp}` },
-    { done: false, label: defeated ? 'The front door is unlocked' : 'The front door will not open' },
+    { done: clues >= 3, label: `Truths — ${clues} of 3` },
+    { done: hasKey, label: hasKey ? 'Golden key found' : 'Find the golden key' },
+    { done: defeated, label: defeated ? (nm ? 'Nightmare banished' : 'Ghost banished') : `${nm ? 'Nightmare' : 'Ghost'} — ${hp} of ${maxHp} HP` },
+    { done: canEscape, label: canEscape ? 'Front door unlocked' : 'Front door is locked' },
   ]
-  const objective = hide ? 'Hold still. Breathe slowly.' : defeated ? 'Escape the mansion.' : nm ? 'Survive the nightmare.' : 'Get out before dawn.'
+  const desktopRows = [
+    { done: clues >= 3, label: `Truths uncovered — ${clues} of 3` },
+    { done: hasKey, label: hasKey ? 'Golden key found' : 'Find the golden key' },
+    { done: defeated, label: defeated ? (nm ? 'The nightmare is banished' : 'The ghost is banished') : `${nm ? 'Banish the nightmare' : 'Banish the ghost'} — ${hp} of ${maxHp}` },
+    { done: canEscape, label: canEscape ? 'The front door is unlocked' : 'The front door will not open' },
+  ]
+  const objective = hide ? 'Hold still. Breathe slowly.' : canEscape ? 'Escape the mansion.' : nm ? 'Survive the nightmare.' : 'Get out before dawn.'
   return (
-    <div className={compact ? 'pointer-events-none max-w-[205px]' : 'pointer-events-none absolute left-5 top-5 z-20 max-w-[300px] sm:left-7 sm:top-7'}>
-      <p className={nm ? 'font-mono text-[10px] uppercase tracking-[0.38em] text-red-500/90' : 'eyebrow'}>
-        {nm ? 'The Hollow House · Nightmare' : 'The Hollow House'}
+    <div className={compact ? 'pointer-events-none max-w-[162px]' : 'pointer-events-none absolute left-5 top-5 z-20 max-w-[300px] sm:left-7 sm:top-7'}>
+      <p
+        className={
+          compact
+            ? `whitespace-nowrap font-mono text-[7px] uppercase tracking-[0.2em] ${nm ? 'text-red-500/90' : 'text-window-dim'}`
+            : nm
+              ? 'font-mono text-[10px] uppercase tracking-[0.38em] text-red-500/90'
+              : 'eyebrow'
+        }
+      >
+        {compact ? (nm ? 'Hollow House · Nightmare' : 'The Hollow House') : nm ? 'The Hollow House · Nightmare' : 'The Hollow House'}
       </p>
-      <p className={compact ? 'mt-1.5 font-serif text-[18px] leading-[1.15] text-bone/95 text-pretty' : 'mt-2 font-serif text-[22px] leading-[1.15] text-bone/95 text-pretty sm:text-[25px]'}>
+      <p className={compact ? 'mt-0.5 font-serif text-[13px] leading-[1.1] text-bone/95' : 'mt-2 font-serif text-[22px] leading-[1.15] text-bone/95 text-pretty sm:text-[25px]'}>
         {objective}
       </p>
-      <div className={compact ? 'mt-2 space-y-1' : 'mt-4 space-y-2'}>
-        {rows.map((r) => (
-          <div key={r.label} className="flex items-center gap-2">
-            <Marker done={r.done} />
+      <div className={compact ? 'mt-1 space-y-0.5' : 'mt-4 space-y-2'}>
+        {(compact ? rows : desktopRows).map((r) => (
+          <div key={r.label} className={compact ? 'flex items-center gap-1.5' : 'flex items-center gap-2'}>
+            {compact ? (
+              <span
+                className="inline-block h-[4.5px] w-[4.5px] shrink-0 rotate-45 border"
+                style={{
+                  borderColor: r.done ? 'rgba(159,227,255,0.9)' : 'rgba(142,162,166,0.45)',
+                  background: r.done ? 'rgba(159,227,255,0.85)' : 'transparent',
+                }}
+              />
+            ) : (
+              <Marker done={r.done} />
+            )}
             <span
               className={
                 compact
-                  ? 'font-mono text-[9px] uppercase leading-[1.45] tracking-[0.13em]'
+                  ? 'whitespace-nowrap font-mono text-[7px] uppercase leading-[1.25] tracking-[0.06em]'
                   : 'font-mono text-[10px] uppercase tracking-[0.18em]'
               }
               style={{ color: r.done ? 'rgba(228,232,225,0.55)' : 'rgba(142,162,166,0.88)' }}
@@ -168,18 +195,18 @@ export default function Hud() {
 
   const statusBars = (
     <>
-      <div ref={breathRowRef} className="flex items-center gap-2.5 transition-opacity duration-300">
-        <span className="eyebrow w-[58px] shrink-0">Breath</span>
+      <div ref={breathRowRef} className={mobile ? 'flex items-center gap-1.5 transition-opacity duration-300' : 'flex items-center gap-2.5 transition-opacity duration-300'}>
+        <span className={mobile ? 'eyebrow w-[38px] shrink-0 !text-[7px] !tracking-[0.15em]' : 'eyebrow w-[58px] shrink-0'}>Breath</span>
         <div className="h-[2px] flex-1 bg-fog/20">
           <div ref={staminaRef} className="h-full bg-bone/85" style={{ width: '100%' }} />
         </div>
       </div>
-      <div className="flex items-center gap-2.5">
-        <span className="eyebrow w-[58px] shrink-0">Light</span>
+      <div className={mobile ? 'flex items-center gap-1.5' : 'flex items-center gap-2.5'}>
+        <span className={mobile ? 'eyebrow w-[38px] shrink-0 !text-[7px] !tracking-[0.15em]' : 'eyebrow w-[58px] shrink-0'}>Light</span>
         <div className="h-[2px] flex-1 bg-fog/20">
           <div ref={batteryRef} className="h-full bg-window/85" style={{ width: '100%' }} />
         </div>
-        <span ref={battPctRef} className="w-7 shrink-0 text-right font-mono text-[10px] tracking-wider text-fog">
+        <span ref={battPctRef} className={mobile ? 'w-5 shrink-0 text-right font-mono text-[7.5px] tracking-wider text-fog' : 'w-7 shrink-0 text-right font-mono text-[10px] tracking-wider text-fog'}>
           100
         </span>
       </div>
@@ -200,14 +227,14 @@ export default function Hud() {
         <>
           {mobile ? (
             <div
-              className="pointer-events-none absolute z-20 flex w-[210px] flex-col gap-2.5"
+              className="pointer-events-none absolute z-20 flex w-[156px] flex-col gap-1.5"
               style={{
-                left: 'calc(env(safe-area-inset-left, 0px) + 12px)',
-                top: 'calc(env(safe-area-inset-top, 0px) + 10px)',
+                left: 'calc(max(env(safe-area-inset-left, 0px), 8px) + 4px)',
+                top: 'calc(max(env(safe-area-inset-top, 0px), 6px) + 2px)',
               }}
             >
               <Tracker progress={progress} hide={!!hide} mode={mode} compact />
-              <div className="space-y-2">{statusBars}</div>
+              <div className="w-[126px] space-y-1">{statusBars}</div>
             </div>
           ) : (
             <>
@@ -226,8 +253,8 @@ export default function Hud() {
               <div
                 className="pointer-events-none absolute z-20"
                 style={{
-                  right: 'calc(env(safe-area-inset-right, 0px) + 12px)',
-                  top: 'calc(env(safe-area-inset-top, 0px) + 64px)',
+                  right: 'calc(max(env(safe-area-inset-right, 0px), 8px) + 4px)',
+                  top: 'calc(max(env(safe-area-inset-top, 0px), 6px) + 52px)',
                 }}
               >
                 <HeartbeatHud compact />
@@ -271,8 +298,8 @@ export default function Hud() {
               <div
                 className="pointer-events-none absolute z-20 text-right"
                 style={{
-                  right: 'calc(env(safe-area-inset-right, 0px) + 12px)',
-                  top: nm ? 'calc(env(safe-area-inset-top, 0px) + 112px)' : 'calc(env(safe-area-inset-top, 0px) + 68px)',
+                  right: 'calc(max(env(safe-area-inset-right, 0px), 8px) + 4px)',
+                  top: nm ? 'calc(max(env(safe-area-inset-top, 0px), 6px) + 96px)' : 'calc(max(env(safe-area-inset-top, 0px), 6px) + 54px)',
                 }}
               >
                 <p className={nm ? 'font-mono text-[10px] uppercase tracking-[0.38em] text-red-400/90' : 'eyebrow'}>Spectral pistol</p>

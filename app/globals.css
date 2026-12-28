@@ -213,8 +213,14 @@
    inside the mobile gameplay container, so desktop styles are untouched.
 --------------------------------------------------------------------------- */
 .mob-game-root {
-  height: 100dvh;
-  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-h, 100dvh);
+  max-height: var(--app-h, 100dvh);
+  width: 100%;
+  overflow: hidden;
   overscroll-behavior: none;
 }
 
@@ -249,11 +255,11 @@
 
 .mob-joystick {
   position: absolute;
-  left: calc(env(safe-area-inset-left, 0px) + 16px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  left: calc(max(env(safe-area-inset-left, 0px), 10px) + 6px);
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 6px);
   z-index: 2;
-  width: clamp(104px, 31vh, 132px);
-  height: clamp(104px, 31vh, 132px);
+  width: clamp(78px, 24dvh, 114px);
+  height: clamp(78px, 24dvh, 114px);
   border-radius: 999px;
   border: 1px solid rgba(159, 227, 255, 0.26);
   background: rgba(6, 13, 17, 0.42);
@@ -301,24 +307,24 @@
 
 .mob-top-actions {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 10px);
-  right: calc(env(safe-area-inset-right, 0px) + 12px);
+  top: calc(max(env(safe-area-inset-top, 0px), 6px) + 4px);
+  right: calc(max(env(safe-area-inset-right, 0px), 8px) + 4px);
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   pointer-events: auto;
   touch-action: none;
 }
 
 .mob-actions {
   position: absolute;
-  right: calc(env(safe-area-inset-right, 0px) + 14px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  right: calc(max(env(safe-area-inset-right, 0px), 10px) + 4px);
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 6px);
   z-index: 2;
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
   pointer-events: auto;
   touch-action: none;
 }
@@ -327,7 +333,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .mob-btn {
@@ -380,17 +386,17 @@
 }
 
 .mob-btn--small {
-  width: clamp(44px, 12.5vh, 50px);
-  height: clamp(44px, 12.5vh, 50px);
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  width: clamp(36px, 11dvh, 46px);
+  height: clamp(36px, 11dvh, 46px);
+  font-size: 7px;
+  letter-spacing: 0.08em;
 }
 
 .mob-btn--run {
-  width: clamp(48px, 14.5vh, 60px);
-  height: clamp(48px, 14.5vh, 60px);
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  width: clamp(40px, 12.5dvh, 52px);
+  height: clamp(40px, 12.5dvh, 52px);
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
 }
 
 .mob-btn--run[data-pressed='true'] {
@@ -400,10 +406,10 @@
 }
 
 .mob-btn--interact {
-  width: clamp(52px, 16.5vh, 66px);
-  height: clamp(52px, 16.5vh, 66px);
-  font-size: 8px;
-  letter-spacing: 0.08em;
+  width: clamp(48px, 14.5dvh, 60px);
+  height: clamp(48px, 14.5dvh, 60px);
+  font-size: 7px;
+  letter-spacing: 0.06em;
 }
 
 .mob-btn--interact.mob-btn--ready {
@@ -413,10 +419,10 @@
 }
 
 .mob-btn--reload {
-  width: clamp(48px, 14.5vh, 60px);
-  height: clamp(48px, 14.5vh, 60px);
-  font-size: 7.5px;
-  letter-spacing: 0.1em;
+  width: clamp(40px, 12.5dvh, 52px);
+  height: clamp(40px, 12.5dvh, 52px);
+  font-size: 7px;
+  letter-spacing: 0.08em;
 }
 
 .mob-btn--reload.mob-btn--ready {
@@ -439,10 +445,10 @@
 }
 
 .mob-btn--fire {
-  width: clamp(64px, 19.5vh, 78px);
-  height: clamp(64px, 19.5vh, 78px);
-  font-size: 11px;
-  letter-spacing: 0.2em;
+  width: clamp(54px, 16.5dvh, 68px);
+  height: clamp(54px, 16.5dvh, 68px);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
   border-color: rgba(255, 176, 102, 0.45);
   background: rgba(24, 11, 9, 0.5);
   color: rgba(255, 226, 200, 0.95);

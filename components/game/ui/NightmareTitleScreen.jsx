@@ -18,10 +18,14 @@ const FOOTER = [
 ]
 
 // Organic hanging blood drips attached straight to the bottom baseline of the letters.
-function AttachedBloodDrips({ width = 100, drips = [] }) {
+function AttachedBloodDrips({ width = 100, drips = [], compact = false }) {
   return (
     <svg
-      className="pointer-events-none absolute left-0 top-[74%] h-14 w-full overflow-visible"
+      className={
+        compact
+          ? 'pointer-events-none absolute left-0 top-[76%] h-6 w-full overflow-visible'
+          : 'pointer-events-none absolute left-0 top-[74%] h-14 w-full overflow-visible'
+      }
       viewBox={`0 0 ${width} 56`}
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -87,13 +91,15 @@ export default function NightmareTitleScreen() {
 
   return (
     <section
-      className="nm-title-screen absolute inset-0 z-50 flex flex-col justify-between p-6 sm:p-10 lg:p-14"
+      className={`nm-title-screen absolute inset-0 z-50 flex flex-col justify-between p-6 sm:p-10 lg:p-14${mobile ? ' overflow-y-auto overflow-x-hidden overscroll-contain' : ''}`}
       style={
         mobile
           ? {
-              paddingTop: 'calc(env(safe-area-inset-top, 0px) + 12px)',
+              touchAction: 'pan-y',
+              WebkitOverflowScrolling: 'touch',
+              paddingTop: 'calc(env(safe-area-inset-top, 0px) + 10px)',
               paddingRight: 'calc(env(safe-area-inset-right, 0px) + 16px)',
-              paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 10px)',
+              paddingBottom: 'calc(max(env(safe-area-inset-bottom, 0px), 10px) + 14px)',
               paddingLeft: 'calc(env(safe-area-inset-left, 0px) + 16px)',
             }
           : undefined
@@ -137,22 +143,26 @@ export default function NightmareTitleScreen() {
             style={{
               animationDelay: '0.15s',
               animationDuration: '1.1s',
-              fontSize: mobile ? 'clamp(2.3rem, 12vh, 4rem)' : 'clamp(3rem, min(11vw, 15vh), 8.2rem)',
+              fontSize: mobile ? 'clamp(1.75rem, 9dvh, 2.8rem)' : 'clamp(3rem, min(11vw, 15vh), 8.2rem)',
             }}
           >
             <span className="relative inline-block nm-title-glow">
               The Hollow
-              <AttachedBloodDrips width={100} drips={HOLLOW_DRIPS} />
+              <AttachedBloodDrips width={100} drips={HOLLOW_DRIPS} compact={mobile} />
             </span>
             <br />
             <span className="relative inline-block italic text-red-600 nm-title-red">
               House
-              <AttachedBloodDrips width={100} drips={HOUSE_DRIPS} />
+              <AttachedBloodDrips width={100} drips={HOUSE_DRIPS} compact={mobile} />
             </span>
           </h1>
 
           <p
-            className="anim-rise mt-6 font-mono text-[10px] uppercase tracking-[0.46em] text-red-500/95 sm:mt-7 sm:text-[11px]"
+            className={
+              mobile
+                ? 'anim-rise mt-2.5 font-mono text-[9px] uppercase tracking-[0.38em] text-red-500/95'
+                : 'anim-rise mt-6 font-mono text-[10px] uppercase tracking-[0.46em] text-red-500/95 sm:mt-7 sm:text-[11px]'
+            }
             style={{ animationDelay: '0.35s', textShadow: '0 0 16px rgba(220, 20, 24, 0.8)' }}
           >
             Nightmare Mode
